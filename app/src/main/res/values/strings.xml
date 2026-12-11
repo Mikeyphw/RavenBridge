@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">RavenBridge</string>
+    <string name="subtitle">Independent companion for Instagram</string>
+    <string name="instagram_heading">Official Instagram</string>
+    <string name="module_heading">Bridge capability</string>
+    <string name="module_status">Not available in RB00. No hooks or remote actions are registered.</string>
+    <string name="privacy_heading">Privacy boundary</string>
+    <string name="privacy_status">No messages, account identifiers, media, or credentials are read or stored.</string>
+    <string name="refresh">Refresh status</string>
+    <string name="installed">Installed · %1$s</string>
+    <string name="not_found">Not installed or not visible in this Android profile.</string>
+    <string name="unavailable">Package status unavailable.</string>
+    <string name="unknown_version">Version unavailable</string>
+</resources>

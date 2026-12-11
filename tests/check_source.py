@@ -1,0 +1,27 @@
+from pathlib import Path
+import os, subprocess, tempfile, unittest, xml.etree.ElementTree as ET
+ROOT = Path(__file__).resolve().parents[1]
+A = '{http://schemas.android.com/apk/res/android}'
+class Checks(unittest.TestCase):
+    def test_manifest_scope(self):
+        m = ET.parse(ROOT/'app/src/main/AndroidManifest.xml').getroot()
+        self.assertEqual([x.get(A+'name') for x in m.findall('queries/package')], ['com.instagram.android'])
+        self.assertFalse(m.findall('uses-permission'))
+        app = m.find('application')
+        self.assertEqual(app.get(A+'allowBackup'), 'false')
+        self.assertEqual(len(list(app)), 1)
+        self.assertEqual(app.find('activity').get(A+'name'), '.MainActivity')
+    def test_resources_and_identity(self):
+        for path in (ROOT/'app/src/main/res').rglob('*.xml'): ET.parse(path)
+        g = (ROOT/'app/build.gradle').read_text()
+        self.assertIn("applicationId 'io.github.mikeyphw.ravenbridge'", g)
+        self.assertIn('minSdk 26', g)
+        self.assertIn('targetSdk 35', g)
+        self.assertNotIn('libxposed', g)
+    def test_java_behavior(self):
+        root = Path(os.environ['TMPDIR']).resolve(strict=True)
+        with tempfile.TemporaryDirectory(dir=root) as d:
+            src = ROOT/'app/src/main/java/io/github/mikeyphw/ravenbridge/FoundationStatus.java'
+            subprocess.run(['javac','--release','17','-d',d,str(src),str(ROOT/'tests/FoundationStatusTest.java')],check=True)
+            subprocess.run(['java','-cp',d,'io.github.mikeyphw.ravenbridge.FoundationStatusTest'],check=True)
+if __name__ == '__main__': unittest.main(verbosity=2)

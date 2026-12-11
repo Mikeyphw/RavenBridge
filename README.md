@@ -1,0 +1,11 @@
+# RavenBridge
+
+Independent Android companion for official Instagram. RB00 establishes the application identity, package-visibility diagnostics, and hosted Android CI. It does not register LSPosed hooks, accept IPC requests, access conversations, or view/send media. InstaDMX is not modified.
+
+- Application ID: `io.github.mikeyphw.ravenbridge`
+- Android 8.0+; compile/target API 35; JDK 17; AGP 8.7.3 / Gradle 8.9
+- Hosted Android builds only; the debug APK and source-bound evidence are GitHub Actions artifacts. No signed release or device acceptance is implied.
+- Local source/JVM checks: `python3 -B tests/check_source.py` with a valid writable `TMPDIR` and JDK 17 or newer.
+- This independent repository is public; a redistribution license has not yet been selected by the owner. No Instagram or InstaDM source code is included.
+
+See [roadmap](docs/ROADMAP.md) and [security boundaries](docs/SECURITY.md).
