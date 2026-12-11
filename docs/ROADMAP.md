@@ -5,8 +5,8 @@
 | RB00 | Independent Android app, package visibility diagnostics and hosted CI | Merged via PR #1; hosted PR CI passed; device pending |
 | RB00-HF01 | Hosted SDK tool discovery and explicit required-CI policy | Merged via PR #1; hosted PR CI passed |
 | RB00-HF02 | API 26/27 navigation-bar theme compatibility | Merged via PR #1; hosted PR CI passed |
-| RB01 | Vector 2.2+ / libxposed API 102 | Passive lifecycle source implemented; hosted/device pending |
-| RB02 | Version-qualified Instagram navigation discovery | Planned |
+| RB01 | Vector 2.2+ / libxposed API 102 | PR #2 published; hosted PR CI passed; device pending |
+| RB02 | Version-qualified Instagram navigation discovery | Read-only candidate scanner implemented; actual target discovery/device evidence pending |
 | RB03 | Authenticated, versioned IPC | Planned |
 | RB04 | Open exact private and group chats | Planned |
 | RB05 | Account matching and multi-account support | Planned |

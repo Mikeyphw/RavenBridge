@@ -1,10 +1,10 @@
 """Hosted APK module metadata and actual DEX declaration verification."""
 import argparse
-from pathlib import Path
 import re
 import subprocess
 import tempfile
 import zipfile
+from pathlib import Path
 
 ENTRY = 'Lio/github/mikeyphw/ravenbridge/module/RavenModule;'
 METADATA = {

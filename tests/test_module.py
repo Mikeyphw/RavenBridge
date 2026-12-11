@@ -1,11 +1,11 @@
 import importlib.util
 import io
 import os
-from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 import zipfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('verify_module_apk', ROOT / 'scripts/verify_module_apk.py')

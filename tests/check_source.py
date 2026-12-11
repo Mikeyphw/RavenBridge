@@ -1,9 +1,10 @@
+import os
+import subprocess
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
-import os, subprocess, tempfile, unittest, xml.etree.ElementTree as ET
-if __package__:
-    from .test_theme_compatibility import ThemeCompatibilityTests
-else:
-    from test_theme_compatibility import ThemeCompatibilityTests
+
 ROOT = Path(__file__).resolve().parents[1]
 A = '{http://schemas.android.com/apk/res/android}'
 class Checks(unittest.TestCase):
@@ -28,4 +29,12 @@ class Checks(unittest.TestCase):
             src = ROOT/'app/src/main/java/io/github/mikeyphw/ravenbridge/FoundationStatus.java'
             subprocess.run(['javac','--release','17','-d',d,str(src),str(ROOT/'tests/FoundationStatusTest.java')],check=True)
             subprocess.run(['java','-cp',d,'io.github.mikeyphw.ravenbridge.FoundationStatusTest'],check=True)
+def load_tests(loader, tests, pattern):
+    if __package__:
+        from .test_theme_compatibility import ThemeCompatibilityTests
+    else:
+        from test_theme_compatibility import ThemeCompatibilityTests
+    tests.addTests(loader.loadTestsFromTestCase(ThemeCompatibilityTests))
+    return tests
+
 if __name__ == '__main__': unittest.main(verbosity=2)

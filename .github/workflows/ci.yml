@@ -25,7 +25,8 @@ jobs:
         run: |
           python3 -B tests/check_source.py &&
           python3 -B tests/test_sdk_setup.py &&
-          python3 -B tests/test_module.py
+          python3 -B tests/test_module.py &&
+          python3 -B tests/test_navigation_discovery.py
       - name: Verified Android SDK
         run: python3 -B scripts/ensure_android_sdk.py
       - name: Verified Gradle distribution
@@ -45,14 +46,14 @@ jobs:
           apk=app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk" &&
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" > apk-badging.txt &&
-          grep -F "package: name='io.github.mikeyphw.ravenbridge' versionCode='2' versionName='0.2.0'" apk-badging.txt &&
+          grep -F "package: name='io.github.mikeyphw.ravenbridge' versionCode='3' versionName='0.3.0'" apk-badging.txt &&
           python3 -B scripts/verify_module_apk.py "$apk" "$ANDROID_HOME/build-tools/35.0.0/dexdump" &&
           sha256sum "$apk" > apk.sha256 &&
           git rev-parse HEAD > source-commit.txt &&
           git rev-parse 'HEAD^{tree}' > source-tree.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: ravenbridge-rb01-debug-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ravenbridge-rb02-debug-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: error
           path: |
             app/build/outputs/apk/debug/app-debug.apk

@@ -3,7 +3,7 @@
     <string name="subtitle">Independent companion for Instagram</string>
     <string name="instagram_heading">Official Instagram</string>
     <string name="module_heading">Bridge capability</string>
-    <string name="module_status">API 102 passive module included. Activation and scope must be verified in the framework manager; this screen cannot confirm injection. Enable RavenBridge for Instagram and restart Instagram. Check the framework log for RB01_READY. No navigation or media actions yet.</string>
+    <string name="module_status">API 102 passive module included. Activation and scope must be verified in the framework manager; this screen cannot confirm injection. Enable RavenBridge for Instagram and restart Instagram. Check the framework log for RB01_READY. No navigation or media actions yet. The optional discovery scan below is read-only.</string>
     <string name="privacy_heading">Privacy boundary</string>
     <string name="privacy_status">No messages, account identifiers, media, or credentials are read or stored.</string>
     <string name="refresh">Refresh status</string>
@@ -12,5 +12,17 @@
     <string name="unavailable">Package status unavailable.</string>
     <string name="unknown_version">Version unavailable</string>
     <string name="module_description">Passive Instagram readiness diagnostics using modern Xposed API 102.</string>
-    <string name="milestone_version">RB01 / 0.2.0</string>
+    <string name="milestone_version">RB02 / 0.3.0</string>
+    <string name="discovery_heading">Navigation discovery</string>
+    <string name="discovery_explanation">Inspect the installed Instagram version, APK fingerprints and declared navigation candidates. Nothing is launched. A match does not prove that chat navigation works.</string>
+    <string name="discovery_scan">Scan installed Instagram</string>
+    <string name="discovery_cancel">Cancel scan</string>
+    <string name="discovery_scanning">Scanning APK identity and package metadata…</string>
+    <string name="discovery_idle">No current scan. Scan results are cleared when leaving this screen.</string>
+    <string name="discovery_copy">Copy scan report</string>
+    <string name="discovery_stale">Instagram changed during the scan. Scan again.</string>
+    <string name="discovery_limit">Scan limit exceeded. No partial identity or candidates accepted.</string>
+    <string name="discovery_unavailable">Complete package identity or navigation metadata is unavailable. No actions enabled.</string>
+    <string name="discovery_copied">Scan report copied</string>
+    <string name="discovery_copy_failed">Could not copy the scan report</string>
 </resources>

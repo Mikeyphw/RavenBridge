@@ -13,3 +13,7 @@ See [roadmap](docs/ROADMAP.md) and [security boundaries](docs/SECURITY.md).
 ## RB01 module
 
 Enable RavenBridge in a modern API 102 framework manager and select official Instagram. Restart Instagram. The module emits a single `RB01_READY` diagnostic for the main Instagram process. The companion cannot infer whether injection is active. See [module acceptance](docs/RB01.md).
+
+## RB02 navigation discovery
+
+The companion provides a user-initiated, read-only version/APK identity and PackageManager candidate scan. No route is invoked or authorized. See [RB02 discovery and device acceptance](docs/RB02.md). Run `python3 -B tests/test_navigation_discovery.py` with JDK 17 and a private writable `TMPDIR`.
