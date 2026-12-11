@@ -1,0 +1,46 @@
+package io.github.mikeyphw.ravenbridge;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Set;
+import java.util.TreeSet;
+
+/** Pure, versioned authorization and dispatch boundary. No actions are enabled in RB03. */
+public final class BridgeProtocol {
+    public static final String CLIENT = "io.github.mikeyphw.instadmx";
+    public static final String AUTHORITY = "io.github.mikeyphw.ravenbridge.ipc";
+    public static final String VERSION = "1";
+    public static final String NEGOTIATE = "negotiate";
+    public static final String STATUS = "status";
+    public enum Result { OK, UNSUPPORTED_VERSION, UNSUPPORTED_OPERATION, INVALID_REQUEST }
+    private BridgeProtocol() { }
+
+    /** Current signer set, never signing history. Shared UIDs are not supported. */
+    public static Set<String> pins(Collection<String> values) {
+        if (values == null || values.isEmpty() || values.size() > 8) return Collections.emptySet();
+        Set<String> result = new TreeSet<>();
+        for (String value : values) {
+            if (value == null || !value.matches("[0-9a-f]{64}") || !result.add(value)) {
+                return Collections.emptySet();
+            }
+        }
+        return Collections.unmodifiableSet(result);
+    }
+
+    static boolean authorized(String callingPackage, int callingUid, int installedUid,
+                              boolean exclusiveUid, Collection<String> enrolled, Collection<String> current) {
+        if (!CLIENT.equals(callingPackage) || callingUid < 0 || callingUid != installedUid || !exclusiveUid) return false;
+        Set<String> trusted = pins(enrolled);
+        Set<String> observed = pins(current);
+        return !trusted.isEmpty() && trusted.equals(observed);
+    }
+
+    static Result dispatch(String method, String version, boolean hasExtras) {
+        if (hasExtras || method == null || method.length() > 32 || version == null || version.length() > 8) {
+            return Result.INVALID_REQUEST;
+        }
+        if (!VERSION.equals(version) && !"2".equals(version)) return Result.UNSUPPORTED_VERSION;
+        if (NEGOTIATE.equals(method) || STATUS.equals(method)) return Result.OK;
+        return Result.UNSUPPORTED_OPERATION;
+    }
+}

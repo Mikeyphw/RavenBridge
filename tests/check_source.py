@@ -10,11 +10,12 @@ A = '{http://schemas.android.com/apk/res/android}'
 class Checks(unittest.TestCase):
     def test_manifest_scope(self):
         m = ET.parse(ROOT/'app/src/main/AndroidManifest.xml').getroot()
-        self.assertEqual([x.get(A+'name') for x in m.findall('queries/package')], ['com.instagram.android'])
-        self.assertFalse(m.findall('uses-permission'))
+        self.assertEqual([x.get(A+'name') for x in m.findall('queries/package')], ['com.instagram.android', 'io.github.mikeyphw.instadmx'])
+        self.assertEqual([x.get(A+'name') for x in m.findall('uses-permission')], ['io.github.mikeyphw.ravenbridge.permission.NATIVE_NAVIGATION'])
         app = m.find('application')
         self.assertEqual(app.get(A+'allowBackup'), 'false')
-        self.assertEqual(len(list(app)), 1)
+        self.assertEqual(len(list(app)), 2)
+        self.assertEqual(app.find('provider').get(A+'name'), '.BridgeProvider')
         self.assertEqual(app.find('activity').get(A+'name'), '.MainActivity')
     def test_resources_and_identity(self):
         for path in (ROOT/'app/src/main/res').rglob('*.xml'): ET.parse(path)

@@ -31,7 +31,11 @@ class ModuleTests(unittest.TestCase):
         self.assertIn('extends XposedModule', entry)
         self.assertIn('readiness.moduleLoaded(getApiVersion(), param.isSystemServer(), param.getProcessName())', entry)
         self.assertIn('readiness.packageReady(param.getPackageName(), param.isFirstPackage())', entry)
-        self.assertNotIn('hook(', entry)
+        self.assertEqual(entry.count('hook('), 1)
+        self.assertIn('ReviewedInstagram.matches(info)', entry)
+        self.assertIn('hook(route.focusMethod()).intercept', entry)
+        self.assertIn('Object result = chain.proceed();', entry)
+        self.assertEqual(entry.count('chain.proceed()'), 1)
         self.assertNotIn('de.robv.android', entry)
 
     def test_apk_metadata_negative_controls(self):

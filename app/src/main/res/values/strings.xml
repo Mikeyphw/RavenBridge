@@ -3,16 +3,16 @@
     <string name="subtitle">Independent companion for Instagram</string>
     <string name="instagram_heading">Official Instagram</string>
     <string name="module_heading">Bridge capability</string>
-    <string name="module_status">API 102 passive module included. Activation and scope must be verified in the framework manager; this screen cannot confirm injection. Enable RavenBridge for Instagram and restart Instagram. Check the framework log for RB01_READY. No navigation or media actions yet. The optional discovery scan below is read-only.</string>
+    <string name="module_status">API 102 passive module included. Activation and scope must be verified in the framework manager; this screen cannot confirm injection. Enable RavenBridge for Instagram and restart Instagram. Check the framework log for RB01_READY. IG459 existing-chat requests require explicit confirmation and matching account. No media actions. The optional discovery scan below is read-only.</string>
     <string name="privacy_heading">Privacy boundary</string>
-    <string name="privacy_status">No messages, account identifiers, media, or credentials are read or stored.</string>
+    <string name="privacy_status">No messages, media or credentials are read or stored. Requested account and conversation identifiers are held only briefly in memory. Only explicitly approved client signing certificate fingerprints are stored privately.</string>
     <string name="refresh">Refresh status</string>
     <string name="installed">Installed · %1$s</string>
     <string name="not_found">Not installed or not visible in this Android profile.</string>
     <string name="unavailable">Package status unavailable.</string>
     <string name="unknown_version">Version unavailable</string>
-    <string name="module_description">Passive Instagram readiness diagnostics using modern Xposed API 102.</string>
-    <string name="milestone_version">RB02 / 0.3.0</string>
+    <string name="module_description">Instagram readiness and exact existing-chat navigation using modern Xposed API 102.</string>
+    <string name="milestone_version">RB05 / 0.6.0</string>
     <string name="discovery_heading">Navigation discovery</string>
     <string name="discovery_explanation">Inspect the installed Instagram version, APK fingerprints and declared navigation candidates. Nothing is launched. A match does not prove that chat navigation works.</string>
     <string name="discovery_scan">Scan installed Instagram</string>
@@ -25,4 +25,26 @@
     <string name="discovery_unavailable">Complete package identity or navigation metadata is unavailable. No actions enabled.</string>
     <string name="discovery_copied">Scan report copied</string>
     <string name="discovery_copy_failed">Could not copy the scan report</string>
+    <string name="ipc_heading">Trusted client connection</string>
+    <string name="ipc_explanation">Protocol 1 supports capability and status requests from an explicitly trusted InstaDMX installation. Protocol 2 accepts an existing-chat request for explicit review on Android 14 or later. No media actions or module activation proof.</string>
+    <string name="ipc_approve">Review InstaDMX signing identity</string>
+    <string name="ipc_revoke">Revoke client trust</string>
+    <string name="ipc_client_missing">InstaDMX is absent, disabled, not visible, or has an unsupported identity.</string>
+    <string name="ipc_trusted">Current InstaDMX signing identity is approved. Protocol 1 is available.</string>
+    <string name="ipc_changed">The current client identity differs from the approved identity. Requests are denied.</string>
+    <string name="ipc_not_trusted">No current client identity approved. Requests are denied.</string>
+    <string name="ipc_save_failed">Trust change could not be confirmed. Requests are denied in this process. Retry before relying on the saved state.</string>
+    <string name="ipc_confirm_title">Approve installed client?</string>
+    <string name="ipc_confirm_message">Package: %1$s\nCurrent signing certificate SHA-256:\n%2$s\n\nCompare these fingerprints with your trusted InstaDMX build before approving. The package name alone is not proof of authenticity.</string>
+    <string name="ipc_confirm">Approve identity</string>
+    <string name="chat_review">Review pending chat request</string>
+    <string name="chat_explanation">IG459 only. First enable the module and open Instagram. A trusted client can submit an existing-chat request. Review it here, switch to Instagram and confirm there within 90 seconds. If another account is active, switch manually to the requested account and return to the main activity. A displayed confirmation is invalidated when the activity pauses or the session changes.</string>
+    <string name="chat_no_request">No current trusted chat request.</string>
+    <string name="chat_unsupported">Request unavailable, expired or unsupported Instagram build.</string>
+    <string name="chat_confirm">Account: %1$s
+Existing thread: %2$s
+
+Submit this request to Instagram? You must confirm again in Instagram.</string>
+    <string name="chat_send">Submit request</string>
+    <string name="chat_submitted">Request submitted only. Switch to Instagram to confirm.</string>
 </resources>
