@@ -1,5 +1,9 @@
 from pathlib import Path
 import os, subprocess, tempfile, unittest, xml.etree.ElementTree as ET
+if __package__:
+    from .test_theme_compatibility import ThemeCompatibilityTests
+else:
+    from test_theme_compatibility import ThemeCompatibilityTests
 ROOT = Path(__file__).resolve().parents[1]
 A = '{http://schemas.android.com/apk/res/android}'
 class Checks(unittest.TestCase):

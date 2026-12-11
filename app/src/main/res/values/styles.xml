@@ -1,11 +1,11 @@
 <resources>
-    <style name="Theme.RavenBridge" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="Theme.RavenBridge.Base" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:colorAccent">#3949AB</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:statusBarColor">#F5F6FC</item>
-        <item name="android:navigationBarColor">#F5F6FC</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:navigationBarColor">#1D2234</item>
         <item name="android:windowBackground">#F5F6FC</item>
     </style>
+    <style name="Theme.RavenBridge" parent="Theme.RavenBridge.Base" />
 </resources>

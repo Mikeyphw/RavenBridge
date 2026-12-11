@@ -1,0 +1,35 @@
+from pathlib import Path
+import unittest
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+A = "{http://schemas.android.com/apk/res/android}"
+
+
+class ThemeCompatibilityTests(unittest.TestCase):
+    def test_navigation_bar_api_compatibility(self):
+        res = ROOT/'app/src/main/res'
+        base = ET.parse(res/'values/styles.xml').getroot()
+        modern = ET.parse(res/'values-v27/styles.xml').getroot()
+        def items(style):
+            return {item.get('name'): item.text for item in style.findall('item')}
+        common = base.find("style[@name='Theme.RavenBridge.Base']")
+        legacy = base.find("style[@name='Theme.RavenBridge']")
+        current = modern.find("style[@name='Theme.RavenBridge']")
+        self.assertEqual(common.get('parent'), 'android:style/Theme.Material.Light.NoActionBar')
+        self.assertEqual(legacy.get('parent'), 'Theme.RavenBridge.Base')
+        self.assertEqual(current.get('parent'), 'Theme.RavenBridge.Base')
+        self.assertNotIn('android:windowLightNavigationBar', items(common) | items(legacy))
+        self.assertEqual(items(common)['android:navigationBarColor'], '#1D2234')
+        self.assertEqual(items(current), {
+            'android:navigationBarColor': '#F5F6FC',
+            'android:windowLightNavigationBar': 'true',
+        })
+        self.assertEqual(ET.parse(ROOT/'app/src/main/AndroidManifest.xml').getroot().find('application').get(A+'theme'), '@style/Theme.RavenBridge')
+        for path in res.glob('values*/*.xml'):
+            if path != res/'values-v27/styles.xml':
+                self.assertFalse(any(item.get('name') == 'android:windowLightNavigationBar' for item in ET.parse(path).iter('item')), str(path))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
