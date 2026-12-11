@@ -31,7 +31,7 @@ public final class MainActivity extends Activity {
         scroll.addView(body);
         addText(body, getString(R.string.app_name), 32, true);
         addText(body, getString(R.string.subtitle), 16, false);
-        addText(body, "RB00  /  0.1.0", 13, false);
+        addText(body, getString(R.string.milestone_version), 13, false);
         addText(body, getString(R.string.instagram_heading), 20, true);
         status = addText(body, "", 16, false);
         Button refresh = new Button(this);

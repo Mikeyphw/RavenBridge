@@ -21,7 +21,7 @@ class Checks(unittest.TestCase):
         self.assertIn("applicationId 'io.github.mikeyphw.ravenbridge'", g)
         self.assertIn('minSdk 26', g)
         self.assertIn('targetSdk 35', g)
-        self.assertNotIn('libxposed', g)
+        self.assertIn('compileOnly "io.github.libxposed:api:102.0.0"', g)
     def test_java_behavior(self):
         root = Path(os.environ['TMPDIR']).resolve(strict=True)
         with tempfile.TemporaryDirectory(dir=root) as d:

@@ -9,3 +9,7 @@ Independent Android companion for official Instagram. RB00 establishes the appli
 - This independent repository is public; a redistribution license has not yet been selected by the owner. No Instagram or InstaDM source code is included.
 
 See [roadmap](docs/ROADMAP.md) and [security boundaries](docs/SECURITY.md).
+
+## RB01 module
+
+Enable RavenBridge in a modern API 102 framework manager and select official Instagram. Restart Instagram. The module emits a single `RB01_READY` diagnostic for the main Instagram process. The companion cannot infer whether injection is active. See [module acceptance](docs/RB01.md).

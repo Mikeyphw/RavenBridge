@@ -3,7 +3,7 @@
     <string name="subtitle">Independent companion for Instagram</string>
     <string name="instagram_heading">Official Instagram</string>
     <string name="module_heading">Bridge capability</string>
-    <string name="module_status">Not available in RB00. No hooks or remote actions are registered.</string>
+    <string name="module_status">API 102 passive module included. Activation and scope must be verified in the framework manager; this screen cannot confirm injection. Enable RavenBridge for Instagram and restart Instagram. Check the framework log for RB01_READY. No navigation or media actions yet.</string>
     <string name="privacy_heading">Privacy boundary</string>
     <string name="privacy_status">No messages, account identifiers, media, or credentials are read or stored.</string>
     <string name="refresh">Refresh status</string>
@@ -11,4 +11,6 @@
     <string name="not_found">Not installed or not visible in this Android profile.</string>
     <string name="unavailable">Package status unavailable.</string>
     <string name="unknown_version">Version unavailable</string>
+    <string name="module_description">Passive Instagram readiness diagnostics using modern Xposed API 102.</string>
+    <string name="milestone_version">RB01 / 0.2.0</string>
 </resources>
