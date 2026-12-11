@@ -2,14 +2,14 @@
 
 | ID | Scope | Status |
 |---|---|---|
-| RB00 | Independent Android app, package visibility diagnostics and hosted CI | Source implemented; hosted/device pending |
-| RB00-HF01 | Hosted SDK tool discovery and explicit required-CI policy | Source implemented; hosted qualification pending |
-| RB00-HF02 | API 26/27 navigation-bar theme compatibility | Source correction; hosted qualification pending |
-| RB01 | Vector 2.2+ / libxposed API 102 | Planned |
-| RB02 | Version-qualified Instagram navigation discovery | Planned |
-| RB03 | Authenticated, versioned IPC | Planned |
-| RB04 | Open exact private and group chats | Planned |
-| RB05 | Account matching and multi-account support | Planned |
+| RB00 | Independent Android app, package visibility diagnostics and hosted CI | Merged via PR #1; hosted PR CI passed; device pending |
+| RB00-HF01 | Hosted SDK tool discovery and explicit required-CI policy | Merged via PR #1; hosted PR CI passed |
+| RB00-HF02 | API 26/27 navigation-bar theme compatibility | Merged via PR #1; hosted PR CI passed |
+| RB01 | Vector 2.2+ / libxposed API 102 | PR #2 published; hosted PR CI passed; device pending |
+| RB02 | Version-qualified Instagram navigation discovery | PR #2 published; hosted PR CI passed; actual target discovery/device evidence pending |
+| RB03 | Authenticated, versioned IPC | Client enrollment and call-only protocol implemented; hosted/device acceptance pending |
+| RB04 | Open exact private and group chats | Exact IG459 route, explicit approvals and account-match guard implemented; hosted/device pending |
+| RB05 | Account matching and multi-account support | Session-bound confirmation and bounded manual account switching implemented; hosted/device acceptance pending |
 | RB06 | Navigate to specific messages | Planned |
 | RB07 | Authorized native temporary-media viewer | Planned |
 | RB08 | Native authorized replay and composer | Planned |

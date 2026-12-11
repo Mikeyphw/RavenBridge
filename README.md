@@ -9,3 +9,19 @@ Independent Android companion for official Instagram. RB00 establishes the appli
 - This independent repository is public; a redistribution license has not yet been selected by the owner. No Instagram or InstaDM source code is included.
 
 See [roadmap](docs/ROADMAP.md) and [security boundaries](docs/SECURITY.md).
+
+## RB01 module
+
+Enable RavenBridge in a modern API 102 framework manager and select official Instagram. Restart Instagram. The module emits a single `RB01_READY` diagnostic for the main Instagram process. The companion cannot infer whether injection is active. See [module acceptance](docs/RB01.md).
+
+## RB02 navigation discovery
+
+The companion provides a user-initiated, read-only version/APK identity and PackageManager candidate scan. No route is invoked or authorized. See [RB02 discovery and device acceptance](docs/RB02.md). Run `python3 -B tests/test_navigation_discovery.py` with JDK 17 and a private writable `TMPDIR`.
+
+## RB03 authenticated IPC
+
+RavenBridge now offers an explicitly enrolled InstaDMX client a versioned, call-only capability endpoint. Protocol 2 adds the explicitly reviewed existing-chat request described below; the bridge does not claim actual module activation or media capability. See [protocol and acceptance](docs/RB03.md). Test using `python3 -B tests/test_bridge_protocol.py` with a private writable `TMPDIR`.
+
+## RB04–RB05 existing-chat navigation
+
+For the exact reviewed IG459 build, the module supports one expiring existing-chat request with companion approval and a session-bound Instagram foreground confirmation. If another account is active, manually select the requested account before the original deadline. See [native route](docs/RB04.md) and [account binding](docs/RB05.md). No automatic switch or media action.

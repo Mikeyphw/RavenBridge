@@ -24,7 +24,14 @@ jobs:
           TMPDIR: ${{ runner.temp }}
         run: |
           python3 -B tests/check_source.py &&
-          python3 -B tests/test_sdk_setup.py
+          python3 -B tests/test_sdk_setup.py &&
+          python3 -B tests/test_module.py &&
+          python3 -B tests/test_navigation_discovery.py &&
+          python3 -B tests/test_bridge_protocol.py &&
+          python3 -B tests/test_chat_request.py &&
+          python3 -B tests/test_native_chat_route.py &&
+          python3 -B tests/test_account_gate.py &&
+          python3 -B -m unittest tests.test_account_receiver
       - name: Verified Android SDK
         run: python3 -B scripts/ensure_android_sdk.py
       - name: Verified Gradle distribution
@@ -38,17 +45,20 @@ jobs:
           TMPDIR: ${{ runner.temp }}
         run: '"$RUNNER_TEMP/gradle-8.9/bin/gradle" --no-daemon --max-workers=2 :app:assembleDebug :app:lintDebug'
       - name: Verify debug APK and provenance
+        env:
+          TMPDIR: ${{ runner.temp }}
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk" &&
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" > apk-badging.txt &&
-          grep -F "package: name='io.github.mikeyphw.ravenbridge' versionCode='1' versionName='0.1.0'" apk-badging.txt &&
+          grep -F "package: name='io.github.mikeyphw.ravenbridge' versionCode='6' versionName='0.6.0'" apk-badging.txt &&
+          python3 -B scripts/verify_module_apk.py "$apk" "$ANDROID_HOME/build-tools/35.0.0/dexdump" &&
           sha256sum "$apk" > apk.sha256 &&
           git rev-parse HEAD > source-commit.txt &&
           git rev-parse 'HEAD^{tree}' > source-tree.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: ravenbridge-rb00-debug-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ravenbridge-rb05-debug-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: error
           path: |
             app/build/outputs/apk/debug/app-debug.apk
