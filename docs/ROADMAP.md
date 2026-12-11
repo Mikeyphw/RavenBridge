@@ -3,6 +3,7 @@
 | ID | Scope | Status |
 |---|---|---|
 | RB00 | Independent Android app, package visibility diagnostics and hosted CI | Source implemented; hosted/device pending |
+| RB00-HF01 | Hosted SDK tool discovery and explicit required-CI policy | Source implemented; hosted qualification pending |
 | RB01 | Vector 2.2+ / libxposed API 102 | Planned |
 | RB02 | Version-qualified Instagram navigation discovery | Planned |
 | RB03 | Authenticated, versioned IPC | Planned |
