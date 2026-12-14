@@ -17,15 +17,24 @@ final class ChatTransport {
         try { return ReviewedInstagram.matches(c.getPackageManager().getApplicationInfo(ChatRequest.TARGET, PackageManager.ApplicationInfoFlags.of(0))); }
         catch (PackageManager.NameNotFoundException | RuntimeException e) { return false; }
     }
-    static boolean send(Context c, ChatQueue.Pending pending) {
-        if (Build.VERSION.SDK_INT < 34 || pending == null || !pending.request.fresh(SystemClock.elapsedRealtime())
+    static boolean dispatch(Context c, ChatQueue.Pending pending) {
+        if (!ChatQueue.claimDispatch(pending)) return false;
+        boolean submitted = false;
+        try {
+            submitted = send(c, pending);
+            return submitted;
+        } catch (RuntimeException | LinkageError e) { return false; }
+        finally { ChatQueue.finishDispatch(pending, submitted); }
+    }
+    private static boolean send(Context c, ChatQueue.Pending pending) {
+        if (Build.VERSION.SDK_INT < 34 || !ChatQueue.canDispatch(pending) || !pending.request.fresh(SystemClock.elapsedRealtime())
                 || !BridgeTrust.authorized(c, BridgeProtocol.CLIENT, pending.uid)) return false;
         try {
             PackageManager pm = c.getPackageManager();
             PermissionInfo permission = pm.getPermissionInfo(ChatRequest.PERMISSION, 0);
             if (!ChatRequest.COMPANION.equals(permission.packageName) || permission.getProtection() != PermissionInfo.PROTECTION_SIGNATURE) return false;
             ApplicationInfo target = pm.getApplicationInfo(ChatRequest.TARGET, PackageManager.ApplicationInfoFlags.of(0));
-            if (!ReviewedInstagram.matches(target) || !pending.request.fresh(SystemClock.elapsedRealtime())
+            if (!ReviewedInstagram.matches(target) || !ChatQueue.canDispatch(pending) || !pending.request.fresh(SystemClock.elapsedRealtime())
                     || !BridgeTrust.authorized(c, BridgeProtocol.CLIENT, pending.uid)) return false;
             ChatRequest request = pending.request;
             Intent intent = new Intent(request.broadcastAction()).setPackage(ChatRequest.TARGET)
@@ -33,8 +42,8 @@ final class ChatTransport {
                     .putExtra("nonce", request.nonce).putExtra("issued", request.issued);
             if (request.message != null) intent.putExtra("message", request.message);
             BroadcastOptions options = BroadcastOptions.makeBasic().setShareIdentityEnabled(true);
-            c.sendBroadcast(intent, null, options.toBundle());
-            return true; // Submission only; not evidence of receiver registration or chat opened.
+            // Submission only; not evidence of receiver registration or chat opened.
+            return ChatQueue.submit(pending, () -> c.sendBroadcast(intent, null, options.toBundle()));
         } catch (PackageManager.NameNotFoundException | RuntimeException e) { return false; }
     }
 }

@@ -10,12 +10,16 @@ public final class BridgeProtocol {
     public static final String CLIENT = "io.github.mikeyphw.instadmx";
     public static final String AUTHORITY = "io.github.mikeyphw.ravenbridge.ipc";
     public static final String VERSION = "1";
-    public static final int MAX_VERSION = 5;
+    public static final int MAX_VERSION = 6;
     public static final String MEDIA_HANDOFF = "request_media_handoff";
     public static final String REPLAY_HANDOFF = "request_replay_handoff";
     public static final String COMPOSER_HANDOFF = "request_composer_handoff";
     static boolean mediaVersion(String version) { return "4".equals(version) || handoffVersion(version); }
-    static boolean handoffVersion(String version) { return "5".equals(version); }
+    static boolean handoffVersion(String version) { return "5".equals(version) || receiptVersion(version); }
+    static boolean receiptVersion(String version) { return "6".equals(version); }
+    static boolean receiptOperation(String method) {
+        return "request_status".equals(method) || "cancel_request".equals(method) || "acknowledge_request".equals(method);
+    }
     static boolean chatVersion(String version) { return "2".equals(version) || messageVersion(version); }
     static boolean messageVersion(String version) { return "3".equals(version) || mediaVersion(version); }
     public static final String NEGOTIATE = "negotiate";

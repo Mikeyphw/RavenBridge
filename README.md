@@ -37,3 +37,11 @@ Protocol 4 adds `request_media_handoff` to locate an exact message for user-cont
 ### RB08 — Native replay and composer handoffs
 
 Protocol 5 adds `request_replay_handoff` (exact item) and `request_composer_handoff` (exact existing thread). Both require explicit review in RavenBridge and in the matching Instagram session. Only Instagram can authorize native replay and expose the composer; RavenBridge neither invokes a replay nor supplies draft content, attachments or a send operation. See [RB08](docs/RB08.md).
+
+### RB09 — Return and local request reconciliation
+
+Protocol 6 adds opaque, expiring local request receipts with status, pre-dispatch cancellation and terminal acknowledgment. After leaving Instagram through Android Back or Recents, a visible action returns to the currently enrolled InstaDMX launcher. A receipt never proves a native action, and the return request never restores an exact prior screen. See [RB09](docs/RB09.md).
+
+### RB10 — Material 3 configuration and diagnostics
+
+The companion uses the pinned Material Components 1.12.0 and AppCompat 1.7.0 libraries, Material 3 cards, buttons and approval dialogs, with system/light/dark appearance selection. The configuration screen groups trust enrollment, native handoff review, return navigation and read-only diagnostics. The copyable summary uses fixed vocabulary only; exact build evidence remains a separate, explicit discovery scan. Protocol 6 and native authorization are unchanged. See [RB10](docs/RB10.md).

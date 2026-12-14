@@ -1,0 +1,9 @@
+<resources>
+    <color name="rb_primary">#4656A6</color>
+    <color name="rb_on_primary">#FFFFFF</color>
+    <color name="rb_surface">#F9F8FF</color>
+    <color name="rb_on_surface">#1B1B25</color>
+    <color name="rb_legacy_navigation">#1D2234</color>
+    <color name="rb_outline">#C8C5D4</color>
+    <bool name="rb_light_bars">true</bool>
+</resources>

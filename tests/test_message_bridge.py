@@ -57,8 +57,50 @@ STUBS = {
         static void check(boolean b){checks++;if(!b)throw new AssertionError("check "+checks);}
         static Bundle payload(String m){Bundle b=new Bundle();b.putString("account","123");b.putString("long_thread_id",thread);if(m!=null)b.putString("message_id",m);return b;}
         static String call(BridgeProvider p,String op,String v,Bundle b){String result=p.call(op,v,b).getString("status");check(!Binder.cleared);return result;}
+        static Bundle handle(String id){Bundle b=new Bundle();b.putString("request_id",id);return b;}
+        static String tracked(BridgeProvider p,String op,Bundle data){Bundle b=p.call(op,"6",data);check(b.getString("status").equals("QUEUED_FOR_REVIEW"));String id=b.getString("request_id");check(ChatQueue.validHandle(id));return id;}
+        static void receiptTests(BridgeProvider p){
+          Bundle n=p.call("negotiate","6",null);check(n.data.get("request_receipt_supported").equals(true));check(n.data.get("native_outcome_verified").equals(false));check(n.data.get("automatic_return_available").equals(false));
+          check(!p.call("status","5",null).containsKey("request_receipt_supported"));
+          check(call(p,"request_status","5",null).equals("UNSUPPORTED_OPERATION"));
+          check(call(p,"request_status","6",null).equals("INVALID_REQUEST"));
+          check(call(p,"request_status","6",handle("bad")).equals("INVALID_REQUEST"));
+          String id=tracked(p,"request_replay_handoff",payload(msg));Bundle h=handle(id);
+          check(!id.equals(ChatQueue.peek().request.nonce));
+          check(call(p,"request_status","6",h).equals("QUEUED_FOR_REVIEW"));
+          check(ChatQueue.status(id,88,ChatQueue.epoch()).equals("UNKNOWN_OR_EXPIRED"));
+          check(call(p,"request_status","6",handle("12345678-1234-4234-8234-123456789abc")).equals("UNKNOWN_OR_EXPIRED"));
+          Bundle extra=handle(id);extra.putString("account","123");check(call(p,"request_status","6",extra).equals("INVALID_REQUEST"));
+          Bundle typed=new Bundle();typed.putLong("request_id",1);check(call(p,"request_status","6",typed).equals("INVALID_REQUEST"));
+          check(call(p,"acknowledge_request","6",h).equals("NOT_TERMINAL"));
+          ChatQueue.Pending pending=ChatQueue.peek();check(call(p,"cancel_request","6",h).equals("CANCELLED"));
+          check(!ChatQueue.beginDispatch(pending));check(!ChatTransport.dispatch(p.context,pending));
+          check(call(p,"request_status","6",h).equals("CANCELLED"));check(call(p,"request_chat","6",payload(null)).equals("BUSY"));
+          check(call(p,"acknowledge_request","6",h).equals("ACKNOWLEDGED"));check(call(p,"request_status","6",h).equals("UNKNOWN_OR_EXPIRED"));
+          id=tracked(p,"request_composer_handoff",payload(null));h=handle(id);pending=ChatQueue.peek();check(ChatQueue.beginDispatch(pending));
+          check(call(p,"request_status","6",h).equals("DISPATCHING"));check(call(p,"cancel_request","6",h).equals("NOT_CANCELLABLE"));
+          check(call(p,"request_chat","2",payload(null)).equals("BUSY"));check(call(p,"acknowledge_request","6",h).equals("NOT_TERMINAL"));
+          check(ChatTransport.dispatch(p.context,pending));check(!ChatTransport.dispatch(p.context,pending));check(p.context.last.action.equals(ChatRequest.COMPOSER_HANDOFF_ACTION));
+          check(!p.context.last.extras.containsKey("request_id"));check(call(p,"request_status","6",h).equals("SUBMITTED_UNVERIFIED"));check(call(p,"cancel_request","6",h).equals("NOT_CANCELLABLE"));
+          check(call(p,"acknowledge_request","6",h).equals("ACKNOWLEDGED"));
+          id=tracked(p,"request_media_handoff",payload(msg));h=handle(id);pending=ChatQueue.peek();check(ChatQueue.beginDispatch(pending));
+          ReviewedInstagram.matches=false;check(!ChatTransport.dispatch(p.context,pending));ReviewedInstagram.matches=true;
+          check(call(p,"request_status","6",h).equals("SUBMISSION_UNCONFIRMED"));check(call(p,"acknowledge_request","6",h).equals("ACKNOWLEDGED"));
+          id=tracked(p,"request_chat",payload(null));h=handle(id);pending=ChatQueue.peek();check(ChatQueue.reject(pending));
+          ChatQueue.invalidateIfPending(null);check(call(p,"request_status","6",h).equals("SUBMISSION_UNCONFIRMED"));
+          check(call(p,"request_chat","2",payload(null)).equals("QUEUED_FOR_REVIEW"));ChatQueue.Pending legacy=ChatQueue.peek();check(ChatQueue.take(legacy));
+          check(call(p,"request_status","6",h).equals("SUBMISSION_UNCONFIRMED"));check(call(p,"acknowledge_request","6",h).equals("ACKNOWLEDGED"));
+          id=tracked(p,"request_chat",payload(null));h=handle(id);pending=ChatQueue.peek();check(ChatQueue.beginDispatch(pending));check(ChatQueue.claimDispatch(pending));check(!ChatQueue.claimDispatch(pending));
+          final int[] sent={0};check(ChatQueue.submit(pending,()->sent[0]++));check(!ChatQueue.submit(pending,()->sent[0]++));check(sent[0]==1);
+          long epoch=ChatQueue.epoch();ChatQueue.clear();check(ChatQueue.epoch()!=epoch);check(!ChatQueue.submit(pending,()->{throw new AssertionError("stale dispatch");}));
+          check(ChatQueue.offer(ChatRequest.create("123",thread,SystemClock.now),77,true,epoch)==null);
+          String newer=tracked(p,"request_message",payload(msg));ChatQueue.finishDispatch(pending,true);check(call(p,"request_status","6",handle(newer)).equals("QUEUED_FOR_REVIEW"));check(call(p,"request_status","6",h).equals("UNKNOWN_OR_EXPIRED"));
+          SystemClock.now+=ChatRequest.TTL+1;check(ChatQueue.peek()==null);check(call(p,"request_status","6",handle(newer)).equals("UNKNOWN_OR_EXPIRED"));
+          Build.VERSION.SDK_INT=33;check(call(p,"request_status","6",h).equals("UNAVAILABLE"));Build.VERSION.SDK_INT=35;
+          BridgeTrust.allowed=false;try{p.call("request_status","6",h);throw new AssertionError("trust");}catch(SecurityException expected){check(!Binder.cleared);}BridgeTrust.allowed=true;
+        }
         public static void main(String[] args){BridgeProvider p=new BridgeProvider();check(p.onCreate());
-          Bundle n=p.call("negotiate","3",null);check(n.data.get("protocol_max").equals(5));check(n.data.get("message_request_supported").equals(true));
+          Bundle n=p.call("negotiate","3",null);check(n.data.get("protocol_max").equals(6));check(n.data.get("message_request_supported").equals(true));
           check(n.data.get("chat_request_supported").equals(true));check(n.data.get("navigation_available").equals(false));check(n.data.get("module_activation_verified").equals(false));
           check(p.call("status","2",null).data.get("message_request_supported").equals(false));check(p.call("status","1",null).data.get("chat_request_supported").equals(false));
           check(call(p,"request_message","1",null).equals("UNSUPPORTED_OPERATION"));
@@ -72,21 +114,27 @@ STUBS = {
           BridgeTrust.allowed=true;p.caller="foreign";try{p.call("request_message","3",payload(msg));throw new AssertionError("caller");}catch(SecurityException expected){check(!Binder.cleared);}p.caller=BridgeProtocol.CLIENT;
           check(call(p,"request_message","3",payload(msg)).equals("QUEUED_FOR_REVIEW"));ChatQueue.Pending pending=ChatQueue.peek();
           check(msg.equals(pending.request.message));check(thread.equals(pending.request.thread));check(pending.uid==77);check(call(p,"request_chat","2",payload(null)).equals("BUSY"));
-          check(ChatQueue.take(pending));check(!ChatQueue.take(pending));check(ChatTransport.send(p.context,pending));
+          check(ChatQueue.beginDispatch(pending));check(!ChatQueue.beginDispatch(pending));check(ChatTransport.dispatch(p.context,pending));
           check(p.context.last.action.equals(ChatRequest.ACTION));check(p.context.last.pkg.equals(ChatRequest.TARGET));check(p.context.last.extras.size()==5);
           check(msg.equals(p.context.last.extras.getString("message")));check(thread.equals(p.context.last.extras.getString("thread")));check(p.context.options.data.get("shared").equals(true));
-          p.context.last=null;ReviewedInstagram.matches=false;check(!ChatTransport.send(p.context,pending));ReviewedInstagram.matches=true;
-          p.context.pm.permission.protection=0;check(!ChatTransport.send(p.context,pending));p.context.pm.permission.protection=2;
-          BridgeTrust.allowed=false;check(!ChatTransport.send(p.context,pending));BridgeTrust.allowed=true;
-          SystemClock.now+=ChatRequest.TTL+1;check(!ChatTransport.send(p.context,pending));check(p.context.last==null);
-          check(call(p,"request_chat","3",payload(null)).equals("QUEUED_FOR_REVIEW"));pending=ChatQueue.peek();check(pending.request.message==null);check(ChatQueue.take(pending));
-          check(ChatTransport.send(p.context,pending));check(p.context.last.extras.size()==4);check(!p.context.last.extras.containsKey("message"));
+          p.context.last=null;check(!ChatTransport.dispatch(p.context,pending));check(p.context.last==null);
+          for(int failure=0;failure<4;failure++) {
+            check(call(p,"request_message","3",payload(msg)).equals("QUEUED_FOR_REVIEW"));pending=ChatQueue.peek();check(ChatQueue.beginDispatch(pending));
+            if(failure==0) ReviewedInstagram.matches=false;
+            if(failure==1) p.context.pm.permission.protection=0;
+            if(failure==2) BridgeTrust.allowed=false;
+            if(failure==3) SystemClock.now+=ChatRequest.TTL+1;
+            check(!ChatTransport.dispatch(p.context,pending));check(p.context.last==null);
+            ReviewedInstagram.matches=true;p.context.pm.permission.protection=2;BridgeTrust.allowed=true;
+          }
+          check(call(p,"request_chat","3",payload(null)).equals("QUEUED_FOR_REVIEW"));pending=ChatQueue.peek();check(pending.request.message==null);check(ChatQueue.beginDispatch(pending));
+          check(ChatTransport.dispatch(p.context,pending));check(p.context.last.extras.size()==4);check(!p.context.last.extras.containsKey("message"));
           check(call(p,"request_chat","2",payload(null)).equals("QUEUED_FOR_REVIEW"));SystemClock.now+=ChatRequest.TTL+1;check(ChatQueue.peek()==null);
-          Bundle v4=p.call("negotiate","4",null);check(v4.data.get("protocol_max").equals(5));check(v4.data.get("media_handoff_supported").equals(true));
+          Bundle v4=p.call("negotiate","4",null);check(v4.data.get("protocol_max").equals(6));check(v4.data.get("media_handoff_supported").equals(true));
           check(v4.data.get("direct_media_view_available").equals(false));check(v4.data.get("message_request_supported").equals(true));
           for(String v:new String[]{"1","2","3"}){check(p.call("status",v,null).data.get("media_handoff_supported").equals(false));
             check(call(p,"request_media_handoff",v,payload(msg)).equals("INVALID_REQUEST"));}
-          check(call(p,"request_media_handoff","6",null).equals("UNSUPPORTED_VERSION"));
+          check(call(p,"request_media_handoff","7",null).equals("UNSUPPORTED_VERSION"));
           for(String bad:new String[]{null,"","0","01","local-1","mid.$opaque"})check(call(p,"request_media_handoff","4",payload(bad)).equals("INVALID_REQUEST"));
           check(call(p,"request_media_handoff","4",typed).equals("INVALID_REQUEST"));check(call(p,"request_media_handoff","4",extra).equals("INVALID_REQUEST"));
           Build.VERSION.SDK_INT=33;check(call(p,"request_media_handoff","4",payload(msg)).equals("UNAVAILABLE"));
@@ -94,17 +142,23 @@ STUBS = {
           BridgeTrust.allowed=false;try{p.call("request_media_handoff","4",payload(msg));throw new AssertionError("trust");}catch(SecurityException expected){check(!Binder.cleared);}BridgeTrust.allowed=true;
           check(call(p,"request_media_handoff","4",payload(msg)).equals("QUEUED_FOR_REVIEW"));pending=ChatQueue.peek();
           check(pending.request.mediaHandoff);check(msg.equals(pending.request.message));check(thread.equals(pending.request.thread));
-          check(call(p,"request_message","4",payload(msg)).equals("BUSY"));check(ChatQueue.take(pending));
-          check(ChatTransport.send(p.context,pending));check(p.context.last.action.equals(ChatRequest.MEDIA_HANDOFF_ACTION));
+          check(call(p,"request_message","4",payload(msg)).equals("BUSY"));check(ChatQueue.beginDispatch(pending));
+          check(ChatTransport.dispatch(p.context,pending));check(p.context.last.action.equals(ChatRequest.MEDIA_HANDOFF_ACTION));
           check(p.context.last.pkg.equals(ChatRequest.TARGET));check(p.context.last.extras.size()==5);
           check(msg.equals(p.context.last.extras.getString("message")));check(p.context.options.data.get("shared").equals(true));
-          p.context.last=null;BridgeTrust.allowed=false;check(!ChatTransport.send(p.context,pending));check(p.context.last==null);BridgeTrust.allowed=true;
-          ReviewedInstagram.matches=false;check(!ChatTransport.send(p.context,pending));ReviewedInstagram.matches=true;
-          SystemClock.now+=ChatRequest.TTL+1;check(!ChatTransport.send(p.context,pending));check(p.context.last==null);
-          check(call(p,"request_message","4",payload(msg)).equals("QUEUED_FOR_REVIEW"));pending=ChatQueue.peek();check(!pending.request.mediaHandoff);check(ChatQueue.take(pending));
-          check(ChatTransport.send(p.context,pending));check(p.context.last.action.equals(ChatRequest.ACTION));
+          p.context.last=null;check(!ChatTransport.dispatch(p.context,pending));check(p.context.last==null);
+          for(int failure=0;failure<3;failure++) {
+            check(call(p,"request_media_handoff","4",payload(msg)).equals("QUEUED_FOR_REVIEW"));pending=ChatQueue.peek();check(ChatQueue.beginDispatch(pending));
+            if(failure==0) BridgeTrust.allowed=false;
+            if(failure==1) ReviewedInstagram.matches=false;
+            if(failure==2) SystemClock.now+=ChatRequest.TTL+1;
+            check(!ChatTransport.dispatch(p.context,pending));check(p.context.last==null);
+            BridgeTrust.allowed=true;ReviewedInstagram.matches=true;
+          }
+          check(call(p,"request_message","4",payload(msg)).equals("QUEUED_FOR_REVIEW"));pending=ChatQueue.peek();check(!pending.request.mediaHandoff);check(ChatQueue.beginDispatch(pending));
+          check(ChatTransport.dispatch(p.context,pending));check(p.context.last.action.equals(ChatRequest.ACTION));
           Bundle v5=p.call("negotiate","5",null);
-          check(v5.data.get("protocol_max").equals(5));check(v5.data.get("replay_handoff_supported").equals(true));
+          check(v5.data.get("protocol_max").equals(6));check(v5.data.get("replay_handoff_supported").equals(true));
           check(v5.data.get("composer_handoff_supported").equals(true));check(v5.data.get("media_handoff_supported").equals(true));
           check(v5.data.get("direct_replay_available").equals(false));check(v5.data.get("direct_composer_available").equals(false));
           for(String v:new String[]{"1","2","3","4"}) {
@@ -124,14 +178,15 @@ STUBS = {
           BridgeTrust.allowed=false;for(String op:new String[]{"request_replay_handoff","request_composer_handoff"}){try{p.call(op,"5",payload(null));throw new AssertionError("trust");}catch(SecurityException expected){check(!Binder.cleared);}}BridgeTrust.allowed=true;
           check(call(p,"request_replay_handoff","5",payload(msg)).equals("QUEUED_FOR_REVIEW"));pending=ChatQueue.peek();
           check(pending.request.replayHandoff && msg.equals(pending.request.message));
-          check(call(p,"request_composer_handoff","5",payload(null)).equals("BUSY"));check(ChatQueue.take(pending));
-          check(ChatTransport.send(p.context,pending));check(p.context.last.action.equals(ChatRequest.REPLAY_HANDOFF_ACTION));check(p.context.last.extras.size()==5);
+          check(call(p,"request_composer_handoff","5",payload(null)).equals("BUSY"));check(ChatQueue.beginDispatch(pending));
+          check(ChatTransport.dispatch(p.context,pending));check(p.context.last.action.equals(ChatRequest.REPLAY_HANDOFF_ACTION));check(p.context.last.extras.size()==5);
           check(call(p,"request_composer_handoff","5",payload(null)).equals("QUEUED_FOR_REVIEW"));pending=ChatQueue.peek();
-          check(pending.request.composerHandoff && pending.request.message==null);check(ChatQueue.take(pending));
-          check(ChatTransport.send(p.context,pending));check(p.context.last.action.equals(ChatRequest.COMPOSER_HANDOFF_ACTION));check(p.context.last.extras.size()==4);
+          check(pending.request.composerHandoff && pending.request.message==null);check(ChatQueue.beginDispatch(pending));
+          check(ChatTransport.dispatch(p.context,pending));check(p.context.last.action.equals(ChatRequest.COMPOSER_HANDOFF_ACTION));check(p.context.last.extras.size()==4);
           check(!p.context.last.extras.containsKey("message"));
-          SystemClock.now+=ChatRequest.TTL+1;check(!ChatTransport.send(p.context,pending));
+          SystemClock.now+=ChatRequest.TTL+1;check(!ChatTransport.dispatch(p.context,pending));
           check(call(p,"request_media_handoff","5",payload(msg)).equals("QUEUED_FOR_REVIEW"));pending=ChatQueue.peek();check(pending.request.mediaHandoff);check(ChatQueue.take(pending));
+          receiptTests(p);
           System.out.println("MessageBridge: "+checks+" assertions PASS");}}
       ''',
 }
