@@ -20,7 +20,7 @@ class ChatTests(unittest.TestCase):
         route = (SRC / 'module/NativeChatRoute.java').read_text()
         receiver = (SRC / 'module/ChatReceiver.java').read_text()
         transport = (SRC / 'ChatTransport.java').read_text()
-        self.assertIn('getDeclaredMethod("A20")', route)
+        self.assertIn('declaredMethod(activityClass, "A20")', route)
         self.assertIn('new AccountGate.Snapshot(activity, current, (String) userId.invoke(current))', route)
         self.assertIn('approval.matches(snapshot(activity), android.os.SystemClock.elapsedRealtime())', route)
         self.assertIn('key.newInstance(approval.request.thread)', route)

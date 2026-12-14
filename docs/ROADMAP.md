@@ -10,7 +10,8 @@
 | RB03 | Authenticated, versioned IPC | Client enrollment and call-only protocol implemented; hosted/device acceptance pending |
 | RB04 | Open exact private and group chats | Exact IG459 route, explicit approvals and account-match guard implemented; hosted/device pending |
 | RB05 | Account matching and multi-account support | Session-bound confirmation and bounded manual account switching implemented; hosted/device acceptance pending |
-| RB06 | Navigate to specific messages | Planned |
+| RB05-HF01 | Fix hosted Lint crash on digit-prefixed DEX names | Exact declared-member enumeration implemented; hosted requalification pending |
+| RB06 | Navigate to specific messages | Protocol 3 and native scroll request implemented; hosted and device acceptance pending |
 | RB07 | Authorized native temporary-media viewer | Planned |
 | RB08 | Native authorized replay and composer | Planned |
 | RB09 | Return navigation and state reconciliation | Planned |

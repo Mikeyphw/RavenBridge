@@ -61,10 +61,13 @@ final class ChatReceiver extends BroadcastReceiver implements Application.Activi
             String[] packages = pm.getPackagesForUid(uid);
             if (uid != getSentFromUid() || packages == null || packages.length != 1 || !ChatRequest.COMPANION.equals(packages[0])) return;
             Bundle extras = intent.getExtras();
-            if (extras == null || extras.size() != 4) return;
+            if (extras == null || (extras.size() != 4 && extras.size() != 5)) return;
             long now = SystemClock.elapsedRealtime();
-            ChatRequest request = ChatRequest.parse(intent.getStringExtra("account"), intent.getStringExtra("thread"),
-                    intent.getStringExtra("nonce"), intent.getLongExtra("issued", -1), now);
+            String account = intent.getStringExtra("account"), thread = intent.getStringExtra("thread"), nonce = intent.getStringExtra("nonce");
+            long issued = intent.getLongExtra("issued", -1);
+            ChatRequest request = extras.size() == 5
+                    ? ChatRequest.parseMessage(account, thread, intent.getStringExtra("message"), nonce, issued, now)
+                    : ChatRequest.parse(account, thread, nonce, issued, now);
             if (!replay.admit(request, now) || prompt != null || !accounts.offer(request, now)) return;
             waitingNotice = false;
             main.removeCallbacks(expiry);
@@ -89,10 +92,11 @@ final class ChatReceiver extends BroadcastReceiver implements Application.Activi
             if (approval == null) return;
             final AccountGate.Approval reviewed = approval;
             final ChatRequest request = reviewed.request;
-            prompt = new AlertDialog.Builder(activity).setTitle("RavenBridge: open existing chat?")
-                    .setMessage("Confirm this conversation in the currently matching account. No message will be sent. Account: " + request.account + "\nExisting thread: " + request.thread)
+            prompt = new AlertDialog.Builder(activity).setTitle(request.message == null ? "RavenBridge: open existing chat?" : "RavenBridge: navigate to message?")
+                    .setMessage("Confirm this conversation in the currently matching account. No message will be sent. Account: " + request.account + "\nExisting thread: " + request.thread
+                            + (request.message == null ? "" : "\nTarget message: " + request.message))
                     .setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton("Open chat", (dialog, which) -> {
+                    .setPositiveButton(request.message == null ? "Open chat" : "Go to message", (dialog, which) -> {
                         try {
                             if (foreground == activity && prompt != null && prompt.getWindow() != null
                                     && prompt.getWindow().getDecorView().hasWindowFocus()) {

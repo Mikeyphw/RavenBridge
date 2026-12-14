@@ -31,6 +31,7 @@ final class ChatTransport {
             Intent intent = new Intent(ChatRequest.ACTION).setPackage(ChatRequest.TARGET)
                     .putExtra("account", request.account).putExtra("thread", request.thread)
                     .putExtra("nonce", request.nonce).putExtra("issued", request.issued);
+            if (request.message != null) intent.putExtra("message", request.message);
             BroadcastOptions options = BroadcastOptions.makeBasic().setShareIdentityEnabled(true);
             c.sendBroadcast(intent, null, options.toBundle());
             return true; // Submission only; not evidence of receiver registration or chat opened.

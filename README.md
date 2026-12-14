@@ -1,6 +1,6 @@
 # RavenBridge
 
-Independent Android companion for official Instagram. RB00 establishes the application identity, package-visibility diagnostics, and hosted Android CI. It does not register LSPosed hooks, accept IPC requests, access conversations, or view/send media. InstaDMX is not modified.
+Independent Android companion for official Instagram. RB00 established application identity, package-visibility diagnostics and hosted Android CI; subsequent milestones add exact-build navigation with explicit approval. InstaDMX is not modified. No media extraction or sending.
 
 - Application ID: `io.github.mikeyphw.ravenbridge`
 - Android 8.0+; compile/target API 35; JDK 17; AGP 8.7.3 / Gradle 8.9
@@ -25,3 +25,7 @@ RavenBridge now offers an explicitly enrolled InstaDMX client a versioned, call-
 ## RB04–RB05 existing-chat navigation
 
 For the exact reviewed IG459 build, the module supports one expiring existing-chat request with companion approval and a session-bound Instagram foreground confirmation. If another account is active, manually select the requested account before the original deadline. See [native route](docs/RB04.md) and [account binding](docs/RB05.md). No automatic switch or media action.
+
+## RB06 specific-message navigation and RB05-HF01
+
+Protocol 3 adds a single-use request to scroll to a specific native message item in an existing chat. Both approval screens show the target message ID. Only explicit canonical decimal native item IDs are accepted; there is no inference from opaque GraphQL, local, or offline-threading IDs. See [RB06](docs/RB06.md). The reflection lookup preserves exact declared signatures while addressing the Android Lint parser crash on digit-prefixed DEX class names; Lint remains enabled.

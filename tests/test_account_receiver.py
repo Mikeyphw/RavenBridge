@@ -122,6 +122,12 @@ STUBS = {
           receiver.onReceive(a,message("999"));check(AlertDialog.visible==null);SystemClock.now+=ChatRequest.TTL+1;Handler.fire();((UserSession)a.session).id="999";receiver.focus(a);check(AlertDialog.visible==null);
           receiver.onReceive(a,message("999"));check(AlertDialog.visible!=null);((UserSession)a.session).id="123";receiver.focus(a);check(AlertDialog.visible==null);check(X.Z16B.calls==1);
           receiver.onReceive(a,message("123"));check(AlertDialog.visible!=null);AlertDialog.visible.click();check(X.Z16B.calls==2);
+          Intent malformed=message("123").putExtra("message", "local-abc");receiver.onReceive(a,malformed);check(AlertDialog.visible==null);
+          Intent exact=message("123").putExtra("message", "340282366920938463463374607431768211454");
+          receiver.onReceive(a,exact);check(AlertDialog.visible!=null);AlertDialog.visible.click();check(X.Z16B.calls==3);
+          check("340282366920938463463374607431768211454".equals(X.Z16B.scrolled));
+          receiver.onReceive(a,exact);check(AlertDialog.visible==null);check(X.Z16B.calls==3);
+          receiver.onReceive(a,message("123"));check(AlertDialog.visible!=null);AlertDialog.visible.click();check(X.Z16B.calls==4);check(X.Z16B.scrolled==null);
           System.out.println("ChatReceiver: "+checks+" assertions PASS");
         }
       }

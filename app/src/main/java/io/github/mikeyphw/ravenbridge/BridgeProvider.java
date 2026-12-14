@@ -27,15 +27,20 @@ public final class BridgeProvider extends ContentProvider {
             if (context == null || !BridgeTrust.authorized(context, caller, uid)) {
                 throw new SecurityException("RavenBridge client not authorized");
             }
-            // Version 1 is unchanged. Version 2 adds only an explicitly reviewed existing-chat request.
-            if ("2".equals(arg) && "request_chat".equals(method)) {
+            // Version 1 remains action-free. Versions 2 and 3 submit explicit existing-thread requests.
+            boolean messageRequest = "3".equals(arg) && "request_message".equals(method);
+            if (messageRequest || (("2".equals(arg) || "3".equals(arg)) && "request_chat".equals(method))) {
                 Bundle result = new Bundle();
-                result.putInt("protocol_min", 1); result.putInt("protocol_max", 2);
+                result.putInt("protocol_min", 1); result.putInt("protocol_max", 3);
                 result.putString("status", "INVALID_REQUEST");
                 if (Build.VERSION.SDK_INT < 34) { result.putString("status", "UNAVAILABLE"); return result; }
                 try {
-                    if (extras == null || extras.size() != 2 || !extras.containsKey("account") || !extras.containsKey("long_thread_id")) return result;
-                    ChatRequest request = ChatRequest.create(extras.getString("account"), extras.getString("long_thread_id"), SystemClock.elapsedRealtime());
+                    if (extras == null || !extras.containsKey("account") || !extras.containsKey("long_thread_id")) return result;
+                    if (messageRequest ? extras.size() != 3 || !extras.containsKey("message_id") : extras.size() != 2) return result;
+                    String account = extras.getString("account"), thread = extras.getString("long_thread_id");
+                    long now = SystemClock.elapsedRealtime();
+                    ChatRequest request = messageRequest ? ChatRequest.createMessage(account, thread, extras.getString("message_id"), now)
+                            : ChatRequest.create(account, thread, now);
                     if (request == null) return result;
                     result.putString("status", ChatQueue.offer(request, uid) ? "QUEUED_FOR_REVIEW" : "BUSY");
                 } catch (RuntimeException e) { /* malformed payload */ }
@@ -45,10 +50,11 @@ public final class BridgeProvider extends ContentProvider {
             Bundle response = new Bundle();
             response.putString("status", result.name());
             response.putInt("protocol_min", 1);
-            response.putInt("protocol_max", 2);
+            response.putInt("protocol_max", 3);
             if (result == BridgeProtocol.Result.OK) {
                 response.putBoolean("navigation_available", false);
-                response.putBoolean("chat_request_supported", Build.VERSION.SDK_INT >= 34 && "2".equals(arg));
+                response.putBoolean("chat_request_supported", Build.VERSION.SDK_INT >= 34 && ("2".equals(arg) || "3".equals(arg)));
+                response.putBoolean("message_request_supported", Build.VERSION.SDK_INT >= 34 && "3".equals(arg));
                 response.putBoolean("module_activation_verified", false);
             }
             return response;

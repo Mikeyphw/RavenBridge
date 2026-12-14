@@ -23,6 +23,17 @@ public final class ChatRequestTest {
         check(gate.admit(ChatRequest.create(a,thread,t+ChatRequest.TTL+1),t+ChatRequest.TTL+1));
         check(ChatRequest.create(a,thread,t)!=null);
         check(!ChatRequest.create(a,thread,t).nonce.equals(ChatRequest.create(a,thread,t).nonce));
+        String msg="340282366920938463463374607431768211455";
+        ChatRequest mr=ChatRequest.createMessage(a,thread,msg,t);
+        check(mr!=null); check(msg.equals(mr.message)); check(req.message==null);check(mr.matches(a,t));
+        check(ChatRequest.parseMessage(a,thread,msg,n,t,t)!=null);
+        for(String bad:new String[]{null,"","0","01"," 123","local-123","mid.$x","123\n","1".repeat(129)}) {
+            check(ChatRequest.createMessage(a,thread,bad,t)==null);
+            check(ChatRequest.parseMessage(a,thread,bad,n,t,t)==null);
+        }
+        check(ChatRequest.parseMessage(a,thread,msg,n,t,t+ChatRequest.TTL+1)==null);
+        check(ChatRequest.parseMessage("999",thread,msg,n,t,t).matches("999",t));
+        check(!ChatRequest.parseMessage("999",thread,msg,n,t,t).matches(a,t));
         System.out.println("ChatRequest: " + checks + " assertions PASS");
     }
 }

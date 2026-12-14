@@ -45,7 +45,8 @@ public final class BridgeProtocolTest {
         for (String method : List.of("negotiate", "status")) {
             check(BridgeProtocol.dispatch(method,"1",false)==BridgeProtocol.Result.OK, method);
             check(BridgeProtocol.dispatch(method,"2",false)==BridgeProtocol.Result.OK, "version 2 negotiation");
-            check(BridgeProtocol.dispatch(method,"3",false)==BridgeProtocol.Result.UNSUPPORTED_VERSION, "future version");
+            check(BridgeProtocol.dispatch(method,"3",false)==BridgeProtocol.Result.OK, "version 3 negotiation");
+            check(BridgeProtocol.dispatch(method,"4",false)==BridgeProtocol.Result.UNSUPPORTED_VERSION, "future version");
             check(BridgeProtocol.dispatch(method,"0",false)==BridgeProtocol.Result.UNSUPPORTED_VERSION, "old version");
             check(BridgeProtocol.dispatch(method,"01",false)==BridgeProtocol.Result.UNSUPPORTED_VERSION, "noncanonical version");
             check(BridgeProtocol.dispatch(method,"1",true)==BridgeProtocol.Result.INVALID_REQUEST, "all extras denied");

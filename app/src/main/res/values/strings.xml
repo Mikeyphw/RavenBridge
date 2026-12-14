@@ -12,7 +12,7 @@
     <string name="unavailable">Package status unavailable.</string>
     <string name="unknown_version">Version unavailable</string>
     <string name="module_description">Instagram readiness and exact existing-chat navigation using modern Xposed API 102.</string>
-    <string name="milestone_version">RB05 / 0.6.0</string>
+    <string name="milestone_version">RB06 / 0.7.0</string>
     <string name="discovery_heading">Navigation discovery</string>
     <string name="discovery_explanation">Inspect the installed Instagram version, APK fingerprints and declared navigation candidates. Nothing is launched. A match does not prove that chat navigation works.</string>
     <string name="discovery_scan">Scan installed Instagram</string>
@@ -37,14 +37,15 @@
     <string name="ipc_confirm_title">Approve installed client?</string>
     <string name="ipc_confirm_message">Package: %1$s\nCurrent signing certificate SHA-256:\n%2$s\n\nCompare these fingerprints with your trusted InstaDMX build before approving. The package name alone is not proof of authenticity.</string>
     <string name="ipc_confirm">Approve identity</string>
-    <string name="chat_review">Review pending chat request</string>
-    <string name="chat_explanation">IG459 only. First enable the module and open Instagram. A trusted client can submit an existing-chat request. Review it here, switch to Instagram and confirm there within 90 seconds. If another account is active, switch manually to the requested account and return to the main activity. A displayed confirmation is invalidated when the activity pauses or the session changes.</string>
-    <string name="chat_no_request">No current trusted chat request.</string>
+    <string name="chat_review">Review pending navigation request</string>
+    <string name="chat_explanation">IG459 only. First enable the module and open Instagram. A trusted client can submit an existing-chat or message request. Review it here, switch to Instagram and confirm there within 90 seconds. If another account is active, switch manually to the requested account and return to the main activity. A displayed confirmation is invalidated when the activity pauses or the session changes.</string>
+    <string name="chat_no_request">No current trusted navigation request.</string>
     <string name="chat_unsupported">Request unavailable, expired or unsupported Instagram build.</string>
     <string name="chat_confirm">Account: %1$s
 Existing thread: %2$s
 
 Submit this request to Instagram? You must confirm again in Instagram.</string>
+    <string name="message_confirm">Account: %1$s\nExisting thread: %2$s\nTarget message: %3$s\n\nSubmit this message navigation request? You must confirm again in Instagram.</string>
     <string name="chat_send">Submit request</string>
     <string name="chat_submitted">Request submitted only. Switch to Instagram to confirm.</string>
 </resources>

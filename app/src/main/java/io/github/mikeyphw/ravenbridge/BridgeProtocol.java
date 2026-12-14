@@ -39,7 +39,7 @@ public final class BridgeProtocol {
         if (hasExtras || method == null || method.length() > 32 || version == null || version.length() > 8) {
             return Result.INVALID_REQUEST;
         }
-        if (!VERSION.equals(version) && !"2".equals(version)) return Result.UNSUPPORTED_VERSION;
+        if (!VERSION.equals(version) && !"2".equals(version) && !"3".equals(version)) return Result.UNSUPPORTED_VERSION;
         if (NEGOTIATE.equals(method) || STATUS.equals(method)) return Result.OK;
         return Result.UNSUPPORTED_OPERATION;
     }
