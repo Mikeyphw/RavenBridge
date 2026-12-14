@@ -35,7 +35,7 @@ class SdkSetupTests(unittest.TestCase):
 
     def run_setup(self):
         return subprocess.run([sys.executable, '-B', str(SCRIPT)], env=self.env,
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, check=False)
 
     def test_no_path_latest(self):
         manager = self.manager()
