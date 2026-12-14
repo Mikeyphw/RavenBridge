@@ -27,19 +27,26 @@ public final class BridgeProvider extends ContentProvider {
             if (context == null || !BridgeTrust.authorized(context, caller, uid)) {
                 throw new SecurityException("RavenBridge client not authorized");
             }
-            // Version 1 remains action-free. Versions 2 and 3 submit explicit existing-thread requests.
-            boolean messageRequest = "3".equals(arg) && "request_message".equals(method);
-            if (messageRequest || (("2".equals(arg) || "3".equals(arg)) && "request_chat".equals(method))) {
+            // Versions 1–4 retain their meaning; replay/composer handoff is separately negotiated in v5.
+            boolean mediaRequest = BridgeProtocol.mediaVersion(arg) && BridgeProtocol.MEDIA_HANDOFF.equals(method);
+            boolean messageRequest = BridgeProtocol.messageVersion(arg) && "request_message".equals(method);
+            boolean replayRequest = BridgeProtocol.handoffVersion(arg) && BridgeProtocol.REPLAY_HANDOFF.equals(method);
+            boolean composerRequest = BridgeProtocol.handoffVersion(arg) && BridgeProtocol.COMPOSER_HANDOFF.equals(method);
+            boolean itemRequest = messageRequest || mediaRequest || replayRequest;
+            if (itemRequest || composerRequest || (BridgeProtocol.chatVersion(arg) && "request_chat".equals(method))) {
                 Bundle result = new Bundle();
-                result.putInt("protocol_min", 1); result.putInt("protocol_max", 3);
+                result.putInt("protocol_min", 1); result.putInt("protocol_max", BridgeProtocol.MAX_VERSION);
                 result.putString("status", "INVALID_REQUEST");
                 if (Build.VERSION.SDK_INT < 34) { result.putString("status", "UNAVAILABLE"); return result; }
                 try {
                     if (extras == null || !extras.containsKey("account") || !extras.containsKey("long_thread_id")) return result;
-                    if (messageRequest ? extras.size() != 3 || !extras.containsKey("message_id") : extras.size() != 2) return result;
+                    if (itemRequest ? extras.size() != 3 || !extras.containsKey("message_id") : extras.size() != 2) return result;
                     String account = extras.getString("account"), thread = extras.getString("long_thread_id");
                     long now = SystemClock.elapsedRealtime();
-                    ChatRequest request = messageRequest ? ChatRequest.createMessage(account, thread, extras.getString("message_id"), now)
+                    ChatRequest request = replayRequest ? ChatRequest.createReplayHandoff(account, thread, extras.getString("message_id"), now)
+                            : composerRequest ? ChatRequest.createComposerHandoff(account, thread, now)
+                            : mediaRequest ? ChatRequest.createMediaHandoff(account, thread, extras.getString("message_id"), now)
+                            : messageRequest ? ChatRequest.createMessage(account, thread, extras.getString("message_id"), now)
                             : ChatRequest.create(account, thread, now);
                     if (request == null) return result;
                     result.putString("status", ChatQueue.offer(request, uid) ? "QUEUED_FOR_REVIEW" : "BUSY");
@@ -50,11 +57,19 @@ public final class BridgeProvider extends ContentProvider {
             Bundle response = new Bundle();
             response.putString("status", result.name());
             response.putInt("protocol_min", 1);
-            response.putInt("protocol_max", 3);
+            response.putInt("protocol_max", BridgeProtocol.MAX_VERSION);
             if (result == BridgeProtocol.Result.OK) {
                 response.putBoolean("navigation_available", false);
-                response.putBoolean("chat_request_supported", Build.VERSION.SDK_INT >= 34 && ("2".equals(arg) || "3".equals(arg)));
-                response.putBoolean("message_request_supported", Build.VERSION.SDK_INT >= 34 && "3".equals(arg));
+                response.putBoolean("chat_request_supported", Build.VERSION.SDK_INT >= 34 && BridgeProtocol.chatVersion(arg));
+                response.putBoolean("message_request_supported", Build.VERSION.SDK_INT >= 34 && BridgeProtocol.messageVersion(arg));
+                response.putBoolean("media_handoff_supported", Build.VERSION.SDK_INT >= 34 && BridgeProtocol.mediaVersion(arg));
+                // Handoff capabilities do not assert access, replay eligibility, a focused editor or successful delivery.
+                response.putBoolean("replay_handoff_supported", Build.VERSION.SDK_INT >= 34 && BridgeProtocol.handoffVersion(arg));
+                response.putBoolean("composer_handoff_supported", Build.VERSION.SDK_INT >= 34 && BridgeProtocol.handoffVersion(arg));
+                response.putBoolean("direct_replay_available", false);
+                response.putBoolean("direct_composer_available", false);
+                // Transport support is not proof of a native viewer, access or successful navigation.
+                response.putBoolean("direct_media_view_available", false);
                 response.putBoolean("module_activation_verified", false);
             }
             return response;

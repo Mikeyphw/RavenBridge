@@ -34,6 +34,42 @@ public final class ChatRequestTest {
         check(ChatRequest.parseMessage(a,thread,msg,n,t,t+ChatRequest.TTL+1)==null);
         check(ChatRequest.parseMessage("999",thread,msg,n,t,t).matches("999",t));
         check(!ChatRequest.parseMessage("999",thread,msg,n,t,t).matches(a,t));
+        ChatRequest handoff=ChatRequest.createMediaHandoff(a,thread,msg,t);
+        check(handoff!=null && handoff.mediaHandoff && msg.equals(handoff.message));
+        check(ChatRequest.MEDIA_HANDOFF_ACTION.equals(handoff.broadcastAction()));
+        check(!mr.mediaHandoff && ChatRequest.ACTION.equals(mr.broadcastAction()));
+        check(!req.mediaHandoff && ChatRequest.ACTION.equals(req.broadcastAction()));
+        for(String bad:new String[]{null,"","0","01"," 123","local-123","mid.$x","123\n","1".repeat(129)}) {
+            check(ChatRequest.createMediaHandoff(a,thread,bad,t)==null);
+            check(ChatRequest.parseMediaHandoff(a,thread,bad,n,t,t)==null);
+        }
+        check(ChatRequest.parseMediaHandoff(a,thread,msg,n,t,t+ChatRequest.TTL+1)==null);
+        check(ChatRequest.parseMediaHandoff(a,thread,msg,n,t,t-1)==null);
+        check(ChatRequest.parseMediaHandoff("0",thread,msg,n,t,t)==null);
+        check(ChatRequest.parseMediaHandoff(a,"local-thread",msg,n,t,t)==null);
+        ChatRequest.ReplayGate mediaGate=new ChatRequest.ReplayGate();
+        check(mediaGate.admit(ChatRequest.parseMediaHandoff(a,thread,msg,n,t,t),t));
+        check(!mediaGate.admit(ChatRequest.parseMessage(a,thread,msg,n,t,t),t));
+        check(!mediaGate.admit(ChatRequest.parse(a,thread,n,t,t),t));
+        ChatRequest replay = ChatRequest.createReplayHandoff(a,thread,msg,t);
+        ChatRequest composer = ChatRequest.createComposerHandoff(a,thread,t);
+        check(replay != null && replay.replayHandoff && replay.itemHandoff() && !replay.mediaHandoff && !replay.composerHandoff);
+        check(composer != null && composer.composerHandoff && !composer.itemHandoff() && composer.message == null);
+        check(ChatRequest.REPLAY_HANDOFF_ACTION.equals(replay.broadcastAction()));
+        check(ChatRequest.COMPOSER_HANDOFF_ACTION.equals(composer.broadcastAction()));
+        check(!replay.broadcastAction().equals(handoff.broadcastAction()));
+        check(!composer.broadcastAction().equals(req.broadcastAction()));
+        for(String bad:new String[]{null,"","0","01","local-1","mid.$x","1".repeat(129)}) {
+            check(ChatRequest.createReplayHandoff(a,thread,bad,t)==null);
+            check(ChatRequest.parseReplayHandoff(a,thread,bad,n,t,t)==null);
+            check(ChatRequest.createComposerHandoff(a,bad,t)==null);
+        }
+        check(ChatRequest.parseReplayHandoff(a,thread,msg,n,t,t+ChatRequest.TTL+1)==null);
+        check(ChatRequest.parseComposerHandoff(a,thread,n,t,t+ChatRequest.TTL+1)==null);
+        check(ChatRequest.parseComposerHandoff(a,thread,n,t,t-1)==null);
+        check(!ChatRequest.parseComposerHandoff(a,thread,n,t,t).matches("999",t));
+        check(!mediaGate.admit(ChatRequest.parseReplayHandoff(a,thread,msg,n,t,t),t));
+        check(!mediaGate.admit(ChatRequest.parseComposerHandoff(a,thread,n,t,t),t));
         System.out.println("ChatRequest: " + checks + " assertions PASS");
     }
 }

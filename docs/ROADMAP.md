@@ -11,9 +11,9 @@
 | RB04 | Open exact private and group chats | Exact IG459 route, explicit approvals and account-match guard implemented; hosted/device pending |
 | RB05 | Account matching and multi-account support | Session-bound confirmation and bounded manual account switching implemented; hosted/device acceptance pending |
 | RB05-HF01 | Fix hosted Lint crash on digit-prefixed DEX names | Exact declared-member enumeration implemented; hosted requalification pending |
-| RB06 | Navigate to specific messages | Protocol 3 and native scroll request implemented; hosted and device acceptance pending |
-| RB07 | Authorized native temporary-media viewer | Planned |
-| RB08 | Native authorized replay and composer | Planned |
+| RB06 | Navigate to specific messages | Protocol 3 and native scroll request implemented; hosted CI run 49391808577 passed; device acceptance pending |
+| RB07 | Authorized native temporary-media viewer | User-controlled native handoff implemented; direct viewer invocation unverified/disabled; hosted and device acceptance pending |
+| RB08 | Native authorized replay and composer | User-controlled native replay/item and composer/thread handoffs implemented; direct replay/composer invocation disabled/unverified; hosted/device acceptance pending |
 | RB09 | Return navigation and state reconciliation | Planned |
 | RB10 | Material 3 configuration and diagnostics | Planned |
 | RB11 | Minimal fork-owned InstaDMX adapter | Planned |

@@ -35,6 +35,17 @@ class ChatTests(unittest.TestCase):
         self.assertIn('setShareIdentityEnabled(true)', transport)
         self.assertIn('setPackage(ChatRequest.TARGET)', transport)
         self.assertNotIn('startActivity(', transport)
+        self.assertIn('filter.addAction(ChatRequest.MEDIA_HANDOFF_ACTION)', receiver)
+        self.assertIn('(mediaHandoff || replayHandoff) && !hasMessage', receiver)
+        self.assertIn('composerHandoff && hasMessage', receiver)
+        self.assertIn('filter.addAction(ChatRequest.REPLAY_HANDOFF_ACTION)', receiver)
+        self.assertIn('filter.addAction(ChatRequest.COMPOSER_HANDOFF_ACTION)', receiver)
+        self.assertNotIn('"A0o"', route)
+        self.assertIn('request.broadcastAction()', transport)
+        ui = (SRC / 'MainActivity.java').read_text()
+        self.assertIn('R.string.media_handoff_confirm', ui)
+        self.assertIn('R.string.replay_handoff_confirm', ui)
+        self.assertIn('R.string.composer_handoff_confirm', ui)
 
 
 if __name__ == '__main__': unittest.main(verbosity=2)

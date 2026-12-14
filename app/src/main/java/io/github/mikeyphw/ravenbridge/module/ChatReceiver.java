@@ -37,7 +37,11 @@ final class ChatReceiver extends BroadcastReceiver implements Application.Activi
         if (Build.VERSION.SDK_INT < 34 || !activity.hasWindowFocus() || activity.isFinishing() || activity.isDestroyed()) return;
         if (!registered) {
             Application app = activity.getApplication();
-            app.registerReceiver(this, new IntentFilter(ChatRequest.ACTION), ChatRequest.PERMISSION, null, Context.RECEIVER_EXPORTED);
+            IntentFilter filter = new IntentFilter(ChatRequest.ACTION);
+            filter.addAction(ChatRequest.MEDIA_HANDOFF_ACTION);
+            filter.addAction(ChatRequest.REPLAY_HANDOFF_ACTION);
+            filter.addAction(ChatRequest.COMPOSER_HANDOFF_ACTION);
+            app.registerReceiver(this, filter, ChatRequest.PERMISSION, null, Context.RECEIVER_EXPORTED);
             app.registerActivityLifecycleCallbacks(this);
             registered = true;
         }
@@ -50,8 +54,11 @@ final class ChatReceiver extends BroadcastReceiver implements Application.Activi
         show();
     }
     @Override public void onReceive(Context context, Intent intent) {
-        if (Build.VERSION.SDK_INT < 34 || intent == null || !ChatRequest.ACTION.equals(intent.getAction())
-                || !ChatRequest.TARGET.equals(intent.getPackage())) return;
+        if (Build.VERSION.SDK_INT < 34 || intent == null || !ChatRequest.TARGET.equals(intent.getPackage())) return;
+        boolean mediaHandoff = ChatRequest.MEDIA_HANDOFF_ACTION.equals(intent.getAction());
+        boolean replayHandoff = ChatRequest.REPLAY_HANDOFF_ACTION.equals(intent.getAction());
+        boolean composerHandoff = ChatRequest.COMPOSER_HANDOFF_ACTION.equals(intent.getAction());
+        if (!mediaHandoff && !replayHandoff && !composerHandoff && !ChatRequest.ACTION.equals(intent.getAction())) return;
         try {
             PackageManager pm = context.getPackageManager();
             PermissionInfo permission = pm.getPermissionInfo(ChatRequest.PERMISSION, 0);
@@ -61,12 +68,19 @@ final class ChatReceiver extends BroadcastReceiver implements Application.Activi
             String[] packages = pm.getPackagesForUid(uid);
             if (uid != getSentFromUid() || packages == null || packages.length != 1 || !ChatRequest.COMPANION.equals(packages[0])) return;
             Bundle extras = intent.getExtras();
-            if (extras == null || (extras.size() != 4 && extras.size() != 5)) return;
+            if (extras == null || !extras.containsKey("account") || !extras.containsKey("thread")
+                    || !extras.containsKey("nonce") || !extras.containsKey("issued")) return;
+            boolean hasMessage = extras.containsKey("message");
+            if (extras.size() != (hasMessage ? 5 : 4) || ((mediaHandoff || replayHandoff) && !hasMessage) || (composerHandoff && hasMessage)) return;
             long now = SystemClock.elapsedRealtime();
             String account = intent.getStringExtra("account"), thread = intent.getStringExtra("thread"), nonce = intent.getStringExtra("nonce");
             long issued = intent.getLongExtra("issued", -1);
-            ChatRequest request = extras.size() == 5
-                    ? ChatRequest.parseMessage(account, thread, intent.getStringExtra("message"), nonce, issued, now)
+            ChatRequest request = replayHandoff
+                    ? ChatRequest.parseReplayHandoff(account, thread, intent.getStringExtra("message"), nonce, issued, now)
+                    : composerHandoff ? ChatRequest.parseComposerHandoff(account, thread, nonce, issued, now)
+                    : mediaHandoff
+                    ? ChatRequest.parseMediaHandoff(account, thread, intent.getStringExtra("message"), nonce, issued, now)
+                    : hasMessage ? ChatRequest.parseMessage(account, thread, intent.getStringExtra("message"), nonce, issued, now)
                     : ChatRequest.parse(account, thread, nonce, issued, now);
             if (!replay.admit(request, now) || prompt != null || !accounts.offer(request, now)) return;
             waitingNotice = false;
@@ -92,17 +106,33 @@ final class ChatReceiver extends BroadcastReceiver implements Application.Activi
             if (approval == null) return;
             final AccountGate.Approval reviewed = approval;
             final ChatRequest request = reviewed.request;
-            prompt = new AlertDialog.Builder(activity).setTitle(request.message == null ? "RavenBridge: open existing chat?" : "RavenBridge: navigate to message?")
+            String title = request.replayHandoff ? "RavenBridge: find item for native replay?"
+                    : request.composerHandoff ? "RavenBridge: open conversation for native composer?"
+                    : request.mediaHandoff ? "RavenBridge: find temporary media in Instagram?"
+                    : request.message == null ? "RavenBridge: open existing chat?" : "RavenBridge: navigate to message?";
+            String mediaNotice = request.replayHandoff
+                    ? "\nVerify the exact item in Instagram. Replay only if Instagram offers its own replay control and permits it. Stop if expired, consumed or denied. RavenBridge does not replay or alter viewing limits."
+                    : request.composerHandoff
+                    ? "\nOpen the existing conversation and use Instagram's composer yourself if available. RavenBridge does not insert text, attach files, focus a private editor or send messages."
+                    : request.mediaHandoff
+                    ? "\nVerify the exact item in the native chat before opening it yourself. Instagram controls availability, viewing limits and expiry. Opening may consume a permitted view. RavenBridge does not open, replay, save or confirm viewing."
+                    : "";
+            prompt = new AlertDialog.Builder(activity).setTitle(title)
                     .setMessage("Confirm this conversation in the currently matching account. No message will be sent. Account: " + request.account + "\nExisting thread: " + request.thread
-                            + (request.message == null ? "" : "\nTarget message: " + request.message))
+                            + (request.message == null ? "" : "\nTarget message: " + request.message) + mediaNotice)
                     .setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(request.message == null ? "Open chat" : "Go to message", (dialog, which) -> {
+                    .setPositiveButton(request.replayHandoff ? "Find replay item" : request.composerHandoff ? "Open conversation" : request.mediaHandoff ? "Find item" : request.message == null ? "Open chat" : "Go to message", (dialog, which) -> {
                         try {
                             if (foreground == activity && prompt != null && prompt.getWindow() != null
                                     && prompt.getWindow().getDecorView().hasWindowFocus()) {
                                 AccountGate.Approval accepted = accounts.take(reviewed, route.snapshot(activity), SystemClock.elapsedRealtime());
                                 if (accepted != null && route.open(activity, accepted, SystemClock.elapsedRealtime())) {
-                                    notify(activity, "RavenBridge: navigation requested");
+                                    notify(activity, request.replayHandoff
+                                            ? "RavenBridge: item navigation requested; replay only with Instagram's own permitted control"
+                                            : request.composerHandoff ? "RavenBridge: conversation navigation requested; compose yourself in Instagram"
+                                            : request.mediaHandoff
+                                            ? "RavenBridge: item navigation requested; verify it and open only in Instagram"
+                                            : "RavenBridge: navigation requested");
                                     return;
                                 }
                             }

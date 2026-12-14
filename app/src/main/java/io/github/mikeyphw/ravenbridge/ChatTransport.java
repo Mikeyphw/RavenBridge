@@ -28,7 +28,7 @@ final class ChatTransport {
             if (!ReviewedInstagram.matches(target) || !pending.request.fresh(SystemClock.elapsedRealtime())
                     || !BridgeTrust.authorized(c, BridgeProtocol.CLIENT, pending.uid)) return false;
             ChatRequest request = pending.request;
-            Intent intent = new Intent(ChatRequest.ACTION).setPackage(ChatRequest.TARGET)
+            Intent intent = new Intent(request.broadcastAction()).setPackage(ChatRequest.TARGET)
                     .putExtra("account", request.account).putExtra("thread", request.thread)
                     .putExtra("nonce", request.nonce).putExtra("issued", request.issued);
             if (request.message != null) intent.putExtra("message", request.message);

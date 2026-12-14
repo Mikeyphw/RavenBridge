@@ -1,6 +1,7 @@
 package io.github.mikeyphw.ravenbridge.module;
 
 import android.app.Activity;
+import io.github.mikeyphw.ravenbridge.ChatRequest;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Constructor;
@@ -86,7 +87,8 @@ final class NativeChatRoute {
         return observed.valid() ? observed : null;
     }
     boolean open(Activity activity, AccountGate.Approval approval, long now) throws ReflectiveOperationException {
-        if (approval == null) return false;
+        if (approval == null || (approval.request.itemHandoff() && !ChatRequest.messageValid(approval.request.message))
+                || (approval.request.composerHandoff && approval.request.message != null)) return false;
         AccountGate.Snapshot current = snapshot(activity);
         if (!approval.claim(current, now)) return false;
         Object origin = source.invoke(null, 0x4e7); // Native direct-thread route's own entry source.
@@ -94,6 +96,8 @@ final class NativeChatRoute {
         if (launcher == null) return false;
         thread.set(launcher, key.newInstance(approval.request.thread));
         // Each request gets a new launcher. Do not allow an inherited or stale scroll target.
+        // RB07/RB08 use only the existing scroll path: no notification-share auto-open,
+        // no viewer invocation, no media lookup, and no consumption-status changes.
         scrollMessage.set(launcher, approval.request.message);
         if (!approval.matches(snapshot(activity), android.os.SystemClock.elapsedRealtime())) return false;
         launch.invoke(launcher);

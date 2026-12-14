@@ -43,7 +43,7 @@ class NavigationDiscoveryTests(unittest.TestCase):
         workflow = (ROOT / '.github/workflows/ci.yml').read_text()
         self.assertIn('python3 -B tests/test_navigation_discovery.py', workflow)
         self.assertIn(':app:assembleDebug :app:lintDebug', workflow)
-        self.assertIn("versionCode='7' versionName='0.7.0'", workflow)
+        self.assertIn("versionCode='9' versionName='0.9.0'", workflow)
 
 
 if __name__ == '__main__':

@@ -41,16 +41,16 @@ FIXTURES = {
     'X/Z000.java': '''package X; public class Z000 { public static String A00(int n){
       if(n!=0x4e7)throw new AssertionError("origin");return "reviewed";}}
     ''',
-    'X/Z16P.java': '''package X; public class Z16P extends Z16B { public ZroX A0I; public String A0u; }''',
+    'X/Z16P.java': '''package X; public class Z16P extends Z16B { public ZroX A0I; public String A0u; public String A0o; }''',
     'X/Z16B.java': '''package X; import android.app.Activity; import com.instagram.common.session.UserSession;
       public abstract class Z16B {
-      public static int calls; public static String opened, scrolled; public static boolean switchAccount, replaceSession;
+      public static int calls; public static String opened, scrolled, autoOpened; public static boolean switchAccount, replaceSession;
       public static Z16P A00(Activity a,ZkBE l,UserSession s,String o){
         if(!o.equals("reviewed")||l==null)throw new AssertionError("factory");
         if(switchAccount)s.id="999";
         if(replaceSession)((com.instagram.mainactivity.InstagramMainActivity)a).session=new UserSession();
         return new Z16P();}
-      public final void A0C(){calls++;opened=((Z4Tv)((Z16P)this).A0I).A00;scrolled=((Z16P)this).A0u;}}
+      public final void A0C(){calls++;opened=((Z4Tv)((Z16P)this).A0I).A00;scrolled=((Z16P)this).A0u;autoOpened=((Z16P)this).A0o;if(autoOpened!=null)throw new AssertionError("automatic viewer forbidden");}}
     ''',
     'io/github/mikeyphw/ravenbridge/module/RouteFixture.java': '''package io.github.mikeyphw.ravenbridge.module;
       import com.instagram.mainactivity.InstagramMainActivity;
@@ -119,6 +119,11 @@ FIXTURES = {
           try {NativeChatRoute.declaredMethod(X.Z16P.class,"A0C");throw new AssertionError("inherited method");}catch(NoSuchMethodException expected){checks++;}
           try {NativeChatRoute.declaredMethod(X.Z16B.class,"A0C",String.class);throw new AssertionError("wrong signature");}catch(NoSuchMethodException expected){checks++;}
           try {NativeChatRoute.declaredField(X.Z16P.class,"missing");throw new AssertionError("missing field");}catch(NoSuchFieldException expected){checks++;}
+          ChatRequest media=ChatRequest.createMediaHandoff("123",thread,message,1000);
+          check(gate.offer(media,1000));a=gate.begin(route.snapshot(activity),1000);
+          check(!route.open(activity,a,1000));check(gate.take(a,route.snapshot(activity),1000)==a);
+          check(route.open(activity,a,1000));check(X.Z16B.calls==4);check(message.equals(X.Z16B.scrolled));check(X.Z16B.autoOpened==null);
+          check(!route.open(activity,a,1000));
           System.out.println("NativeChatRoute: "+checks+" assertions PASS");
         }
       }

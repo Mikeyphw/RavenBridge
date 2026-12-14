@@ -159,7 +159,13 @@ public final class MainActivity extends Activity {
                     return;
                 }
                 chatDialog = new AlertDialog.Builder(this).setTitle(R.string.chat_review)
-                        .setMessage(pending.request.message == null
+                        .setMessage(pending.request.replayHandoff
+                                ? getString(R.string.replay_handoff_confirm, pending.request.account, pending.request.thread, pending.request.message)
+                                : pending.request.composerHandoff
+                                ? getString(R.string.composer_handoff_confirm, pending.request.account, pending.request.thread)
+                                : pending.request.mediaHandoff
+                                ? getString(R.string.media_handoff_confirm, pending.request.account, pending.request.thread, pending.request.message)
+                                : pending.request.message == null
                                 ? getString(R.string.chat_confirm, pending.request.account, pending.request.thread)
                                 : getString(R.string.message_confirm, pending.request.account, pending.request.thread, pending.request.message))
                         .setNegativeButton(android.R.string.cancel, (dialog, which) -> ChatQueue.take(pending))

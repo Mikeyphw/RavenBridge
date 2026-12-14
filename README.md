@@ -29,3 +29,11 @@ For the exact reviewed IG459 build, the module supports one expiring existing-ch
 ## RB06 specific-message navigation and RB05-HF01
 
 Protocol 3 adds a single-use request to scroll to a specific native message item in an existing chat. Both approval screens show the target message ID. Only explicit canonical decimal native item IDs are accepted; there is no inference from opaque GraphQL, local, or offline-threading IDs. See [RB06](docs/RB06.md). The reflection lookup preserves exact declared signatures while addressing the Android Lint parser crash on digit-prefixed DEX class names; Lint remains enabled.
+
+### RB07 — Temporary-media handoff
+
+Protocol 4 adds `request_media_handoff` to locate an exact message for user-controlled viewing in Instagram, with both reviews and a distinct protected action. No automatic viewer invocation, replay, extraction or authorization claim. See [RB07](docs/RB07.md).
+
+### RB08 — Native replay and composer handoffs
+
+Protocol 5 adds `request_replay_handoff` (exact item) and `request_composer_handoff` (exact existing thread). Both require explicit review in RavenBridge and in the matching Instagram session. Only Instagram can authorize native replay and expose the composer; RavenBridge neither invokes a replay nor supplies draft content, attachments or a send operation. See [RB08](docs/RB08.md).

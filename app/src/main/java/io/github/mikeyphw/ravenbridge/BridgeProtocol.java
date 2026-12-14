@@ -5,11 +5,19 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.TreeSet;
 
-/** Pure, versioned authorization and dispatch boundary. No actions are enabled in RB03. */
+/** Pure, versioned authorization and dispatch boundary. */
 public final class BridgeProtocol {
     public static final String CLIENT = "io.github.mikeyphw.instadmx";
     public static final String AUTHORITY = "io.github.mikeyphw.ravenbridge.ipc";
     public static final String VERSION = "1";
+    public static final int MAX_VERSION = 5;
+    public static final String MEDIA_HANDOFF = "request_media_handoff";
+    public static final String REPLAY_HANDOFF = "request_replay_handoff";
+    public static final String COMPOSER_HANDOFF = "request_composer_handoff";
+    static boolean mediaVersion(String version) { return "4".equals(version) || handoffVersion(version); }
+    static boolean handoffVersion(String version) { return "5".equals(version); }
+    static boolean chatVersion(String version) { return "2".equals(version) || messageVersion(version); }
+    static boolean messageVersion(String version) { return "3".equals(version) || mediaVersion(version); }
     public static final String NEGOTIATE = "negotiate";
     public static final String STATUS = "status";
     public enum Result { OK, UNSUPPORTED_VERSION, UNSUPPORTED_OPERATION, INVALID_REQUEST }
@@ -39,7 +47,7 @@ public final class BridgeProtocol {
         if (hasExtras || method == null || method.length() > 32 || version == null || version.length() > 8) {
             return Result.INVALID_REQUEST;
         }
-        if (!VERSION.equals(version) && !"2".equals(version) && !"3".equals(version)) return Result.UNSUPPORTED_VERSION;
+        if (!VERSION.equals(version) && !chatVersion(version)) return Result.UNSUPPORTED_VERSION;
         if (NEGOTIATE.equals(method) || STATUS.equals(method)) return Result.OK;
         return Result.UNSUPPORTED_OPERATION;
     }

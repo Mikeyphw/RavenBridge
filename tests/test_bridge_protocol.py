@@ -40,8 +40,10 @@ class BridgeProtocolTests(unittest.TestCase):
         self.assertIn('finally { Binder.restoreCallingIdentity(token); }', provider)
         self.assertIn('extras != null', provider)
         self.assertLess(provider.index('BridgeTrust.authorized('), provider.index('extras.getString('))
-        self.assertIn('("2".equals(arg) || "3".equals(arg)) && "request_chat".equals(method)', provider)
-        self.assertIn('"3".equals(arg) && "request_message".equals(method)', provider)
+        self.assertIn('BridgeProtocol.chatVersion(arg) && "request_chat".equals(method)', provider)
+        self.assertIn('BridgeProtocol.messageVersion(arg) && "request_message".equals(method)', provider)
+        self.assertIn('BridgeProtocol.mediaVersion(arg) && BridgeProtocol.MEDIA_HANDOFF.equals(method)', provider)
+        self.assertIn('response.putBoolean("direct_media_view_available", false)', provider)
         self.assertIn('extras.size() != 2', provider)
         for route in ('query', 'getType', 'insert', 'update', 'delete', 'bulkInsert', 'applyBatch',
                       'canonicalize', 'uncanonicalize', 'refresh'):
@@ -70,7 +72,7 @@ class BridgeProtocolTests(unittest.TestCase):
         self.assertIn('setFilterTouchesWhenObscured(true)', ui)
         workflow = (ROOT / '.github/workflows/ci.yml').read_text()
         self.assertIn('python3 -B tests/test_bridge_protocol.py', workflow)
-        self.assertIn("versionCode='7' versionName='0.7.0'", workflow)
+        self.assertIn("versionCode='9' versionName='0.9.0'", workflow)
 
 
 if __name__ == '__main__':

@@ -30,6 +30,7 @@ STUBS = {
       public final android.content.pm.PackageManager pm=new android.content.pm.PackageManager();
       public android.content.pm.PackageManager getPackageManager(){return pm;}
       public void registerReceiver(BroadcastReceiver r,IntentFilter f,String p,Object h,int flags){
+        if(!f.actions.equals(java.util.Set.of("io.github.mikeyphw.ravenbridge.OPEN_EXISTING_CHAT","io.github.mikeyphw.ravenbridge.REVIEW_TEMPORARY_MEDIA","io.github.mikeyphw.ravenbridge.REVIEW_NATIVE_REPLAY","io.github.mikeyphw.ravenbridge.REVIEW_NATIVE_COMPOSER")))throw new AssertionError("actions");
         if(!p.equals("io.github.mikeyphw.ravenbridge.permission.NATIVE_NAVIGATION")||flags!=2)throw new AssertionError("permission");}}
     ''',
     'android/content/BroadcastReceiver.java': '''package android.content; public abstract class BroadcastReceiver {
@@ -37,7 +38,7 @@ STUBS = {
       public abstract void onReceive(Context c,Intent i);
       public String getSentFromPackage(){return sender;}public int getSentFromUid(){return uid;}}
     ''',
-    'android/content/IntentFilter.java': 'package android.content; public class IntentFilter { public IntentFilter(String a){} }',
+    'android/content/IntentFilter.java': 'package android.content; public class IntentFilter { public final java.util.Set<String> actions=new java.util.HashSet<>();public IntentFilter(String a){actions.add(a);}public void addAction(String a){actions.add(a);} }',
     'android/content/Intent.java': '''package android.content; public class Intent {
       String action,pkg; public final android.os.Bundle data=new android.os.Bundle();
       public Intent(String a){action=a;}public Intent setPackage(String p){pkg=p;return this;}
@@ -65,7 +66,7 @@ STUBS = {
       public String[] getPackagesForUid(int uid){return packages;}}
     ''',
     'android/os/Build.java': 'package android.os; public class Build {public static class VERSION {public static int SDK_INT=35;}}',
-    'android/os/Bundle.java': 'package android.os; public class Bundle {public final java.util.Map<String,Object> m=new java.util.HashMap<>();public int size(){return m.size();}}',
+    'android/os/Bundle.java': 'package android.os; public class Bundle {public final java.util.Map<String,Object> m=new java.util.HashMap<>();public int size(){return m.size();}public boolean containsKey(String k){return m.containsKey(k);}}',
     'android/os/Looper.java': 'package android.os; public class Looper {public static Looper getMainLooper(){return new Looper();}}',
     'android/os/Handler.java': '''package android.os; public class Handler {public static Runnable pending;
       public Handler(Looper l){} public void removeCallbacks(Runnable r){if(pending==r)pending=null;}
@@ -82,11 +83,11 @@ STUBS = {
     'android/app/AlertDialog.java': '''package android.app; import android.content.DialogInterface;
       public class AlertDialog implements DialogInterface {
         public static final int BUTTON_POSITIVE=-1;public static AlertDialog visible;
-        private OnClickListener positive;private OnDismissListener dismiss;private final android.view.Window window=new android.view.Window();
+        public String title,message,button;private OnClickListener positive;private OnDismissListener dismiss;private final android.view.Window window=new android.view.Window();
         public static class Builder {private final AlertDialog d=new AlertDialog();public Builder(Activity a){}
-          public Builder setTitle(String s){return this;}public Builder setMessage(String s){return this;}
+          public Builder setTitle(String s){d.title=s;return this;}public Builder setMessage(String s){d.message=s;return this;}
           public Builder setNegativeButton(int n,OnClickListener l){return this;}
-          public Builder setPositiveButton(String s,OnClickListener l){d.positive=l;return this;}public AlertDialog create(){return d;}}
+          public Builder setPositiveButton(String s,OnClickListener l){d.button=s;d.positive=l;return this;}public AlertDialog create(){return d;}}
         public void setOnDismissListener(OnDismissListener l){dismiss=l;}public void show(){visible=this;}
         public void dismiss(){if(visible==this)visible=null;if(dismiss!=null)dismiss.onDismiss(this);}
         public void click(){positive.onClick(this,BUTTON_POSITIVE);dismiss();}
@@ -102,6 +103,12 @@ STUBS = {
         static int checks; static void check(boolean b){checks++;if(!b)throw new AssertionError("check "+checks);}
         static Intent message(String account){ChatRequest r=ChatRequest.create(account,"340282366920938463463374607431768211455",SystemClock.now);
           return new Intent(ChatRequest.ACTION).setPackage(ChatRequest.TARGET).putExtra("account",r.account).putExtra("thread",r.thread).putExtra("nonce",r.nonce).putExtra("issued",r.issued);}
+        static Intent handoff(String account,String item){ChatRequest r=ChatRequest.create(account,"340282366920938463463374607431768211455",SystemClock.now);
+          Intent i=new Intent(ChatRequest.MEDIA_HANDOFF_ACTION).setPackage(ChatRequest.TARGET).putExtra("account",r.account).putExtra("thread",r.thread).putExtra("nonce",r.nonce).putExtra("issued",r.issued);
+          return item==null?i:i.putExtra("message",item);}
+        static Intent rb08(String action,String account,String item){ChatRequest r=ChatRequest.create(account,"340282366920938463463374607431768211455",SystemClock.now);
+          Intent i=new Intent(action).setPackage(ChatRequest.TARGET).putExtra("account",r.account).putExtra("thread",r.thread).putExtra("nonce",r.nonce).putExtra("issued",r.issued);
+          return item==null?i:i.putExtra("message",item);}
         public static void main(String[] args)throws Exception {
           NativeChatRoute route=new NativeChatRoute(ReceiverFixture.class.getClassLoader());
           ChatReceiver receiver=new ChatReceiver(route);InstagramMainActivity a=new InstagramMainActivity();
@@ -128,6 +135,42 @@ STUBS = {
           check("340282366920938463463374607431768211454".equals(X.Z16B.scrolled));
           receiver.onReceive(a,exact);check(AlertDialog.visible==null);check(X.Z16B.calls==3);
           receiver.onReceive(a,message("123"));check(AlertDialog.visible!=null);AlertDialog.visible.click();check(X.Z16B.calls==4);check(X.Z16B.scrolled==null);
+          String item="340282366920938463463374607431768211454";
+          receiver.onReceive(a,handoff("123",null));check(AlertDialog.visible==null);
+          receiver.onReceive(a,handoff("123","local-1"));check(AlertDialog.visible==null);
+          receiver.onReceive(a,handoff("123",item).putExtra("url","bad"));check(AlertDialog.visible==null);
+          Intent extraKey=handoff("123",item);extraKey.data.m.remove("message");extraKey.putExtra("other",item);receiver.onReceive(a,extraKey);check(AlertDialog.visible==null);
+          Intent wrongType=handoff("123",item);wrongType.data.m.put("message",123L);receiver.onReceive(a,wrongType);check(AlertDialog.visible==null);
+          receiver.sender="evil";receiver.onReceive(a,handoff("123",item));check(AlertDialog.visible==null);receiver.sender=ChatRequest.COMPANION;
+          receiver.onReceive(a,handoff("999",item));check(AlertDialog.visible==null);check(X.Z16B.calls==4);
+          SystemClock.now+=ChatRequest.TTL+1;Handler.fire();receiver.focus(a);check(AlertDialog.visible==null);
+          Intent media=handoff("123",item);receiver.onReceive(a,media);check(AlertDialog.visible!=null);check(X.Z16B.calls==4);
+          check(AlertDialog.visible.title.contains("temporary media"));check(AlertDialog.visible.message.contains("may consume"));
+          check(AlertDialog.visible.message.contains(item));check(AlertDialog.visible.button.equals("Find item"));
+          AlertDialog.visible.click();check(X.Z16B.calls==5);check(item.equals(X.Z16B.scrolled));check(X.Z16B.autoOpened==null);
+          receiver.onReceive(a,media);check(AlertDialog.visible==null);check(X.Z16B.calls==5);
+          receiver.onReceive(a,handoff("123",item));check(AlertDialog.visible!=null);a.session=new UserSession();AlertDialog.visible.click();check(X.Z16B.calls==5);
+          receiver.onReceive(a,handoff("123",item));check(AlertDialog.visible!=null);old=AlertDialog.visible;receiver.onActivityPaused(a);old.click();check(X.Z16B.calls==5);
+          receiver.focus(a);receiver.onReceive(a,handoff("123",item));check(AlertDialog.visible!=null);SystemClock.now+=ChatRequest.TTL+1;Handler.fire();check(AlertDialog.visible==null);check(X.Z16B.calls==5);
+          receiver.onReceive(a,message("123"));check(AlertDialog.visible!=null);check(AlertDialog.visible.button.equals("Open chat"));AlertDialog.visible.click();check(X.Z16B.calls==6);check(X.Z16B.scrolled==null);check(X.Z16B.autoOpened==null);
+          String replayAction=ChatRequest.REPLAY_HANDOFF_ACTION, composerAction=ChatRequest.COMPOSER_HANDOFF_ACTION;
+          receiver.onReceive(a,rb08(replayAction,"123",null));check(AlertDialog.visible==null);
+          receiver.onReceive(a,rb08(replayAction,"123","local-1"));check(AlertDialog.visible==null);
+          receiver.onReceive(a,rb08(composerAction,"123",item));check(AlertDialog.visible==null);
+          receiver.onReceive(a,rb08(composerAction,"123",null).putExtra("text","draft"));check(AlertDialog.visible==null);
+          receiver.sender="evil";receiver.onReceive(a,rb08(composerAction,"123",null));check(AlertDialog.visible==null);receiver.sender=ChatRequest.COMPANION;
+          Intent replayRequest=rb08(replayAction,"123",item);receiver.onReceive(a,replayRequest);check(AlertDialog.visible!=null);check(X.Z16B.calls==6);
+          check(AlertDialog.visible.title.contains("native replay"));check(AlertDialog.visible.message.contains("only if Instagram"));check(AlertDialog.visible.button.equals("Find replay item"));
+          AlertDialog.visible.click();check(X.Z16B.calls==7);check(item.equals(X.Z16B.scrolled));check(X.Z16B.autoOpened==null);
+          receiver.onReceive(a,replayRequest);check(AlertDialog.visible==null);check(X.Z16B.calls==7);
+          receiver.onReceive(a,rb08(composerAction,"123",null));check(AlertDialog.visible!=null);check(AlertDialog.visible.title.contains("native composer"));
+          check(AlertDialog.visible.message.contains("does not insert text"));check(AlertDialog.visible.button.equals("Open conversation"));
+          AlertDialog.visible.click();check(X.Z16B.calls==8);check(X.Z16B.scrolled==null);check(X.Z16B.autoOpened==null);
+          receiver.onReceive(a,rb08(replayAction,"123",item));check(AlertDialog.visible!=null);a.session=new UserSession();AlertDialog.visible.click();check(X.Z16B.calls==8);
+          receiver.onReceive(a,rb08(composerAction,"123",null));check(AlertDialog.visible!=null);old=AlertDialog.visible;receiver.onActivityPaused(a);old.click();check(X.Z16B.calls==8);
+          receiver.focus(a);receiver.onReceive(a,rb08(composerAction,"123",null));check(AlertDialog.visible!=null);SystemClock.now+=ChatRequest.TTL+1;Handler.fire();check(AlertDialog.visible==null);check(X.Z16B.calls==8);
+          receiver.onReceive(a,rb08(replayAction,"999",item));check(AlertDialog.visible==null);check(X.Z16B.calls==8);
+          SystemClock.now+=ChatRequest.TTL+1;Handler.fire();receiver.focus(a);check(AlertDialog.visible==null);
           System.out.println("ChatReceiver: "+checks+" assertions PASS");
         }
       }
