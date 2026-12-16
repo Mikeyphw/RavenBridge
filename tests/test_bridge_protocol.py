@@ -66,13 +66,13 @@ class BridgeProtocolTests(unittest.TestCase):
         self.assertEqual(trust.count('.commit()'), 2)
         self.assertEqual(ui.count('BridgeTrust.approve('), 1)
         self.assertIn('setPositiveButton(R.string.ipc_confirm', ui)
-        self.assertIn('if (resumed)', ui)
+        self.assertIn('if (resumed && trustDialog == dialog)', ui)
         self.assertIn('trustDialog.dismiss()', ui)
         self.assertIn('BridgeTrust.revoke(this)', ui)
         self.assertIn('setFilterTouchesWhenObscured(true)', ui)
         workflow = (ROOT / '.github/workflows/ci.yml').read_text()
         self.assertIn('python3 -B tests/test_bridge_protocol.py', workflow)
-        self.assertIn("versionCode='9' versionName='0.9.0'", workflow)
+        self.assertIn("versionCode='11' versionName='0.11.0'", workflow)
 
 
 if __name__ == '__main__':

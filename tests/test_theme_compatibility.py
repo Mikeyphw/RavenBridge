@@ -16,14 +16,14 @@ class ThemeCompatibilityTests(unittest.TestCase):
         common = base.find("style[@name='Theme.RavenBridge.Base']")
         legacy = base.find("style[@name='Theme.RavenBridge']")
         current = modern.find("style[@name='Theme.RavenBridge']")
-        self.assertEqual(common.get('parent'), 'android:style/Theme.Material.Light.NoActionBar')
+        self.assertEqual(common.get('parent'), 'Theme.Material3.DayNight.NoActionBar')
         self.assertEqual(legacy.get('parent'), 'Theme.RavenBridge.Base')
         self.assertEqual(current.get('parent'), 'Theme.RavenBridge.Base')
         self.assertNotIn('android:windowLightNavigationBar', items(common) | items(legacy))
-        self.assertEqual(items(common)['android:navigationBarColor'], '#1D2234')
+        self.assertEqual(items(common)['android:navigationBarColor'], '@color/rb_legacy_navigation')
         self.assertEqual(items(current), {
-            'android:navigationBarColor': '#F5F6FC',
-            'android:windowLightNavigationBar': 'true',
+            'android:navigationBarColor': '@color/rb_surface',
+            'android:windowLightNavigationBar': '@bool/rb_light_bars',
         })
         self.assertEqual(ET.parse(ROOT/'app/src/main/AndroidManifest.xml').getroot().find('application').get(A+'theme'), '@style/Theme.RavenBridge')
         for path in res.glob('values*/*.xml'):

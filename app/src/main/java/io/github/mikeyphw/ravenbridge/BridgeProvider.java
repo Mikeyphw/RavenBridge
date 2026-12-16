@@ -22,12 +22,31 @@ public final class BridgeProvider extends ContentProvider {
         final int uid = Binder.getCallingUid();
         final String caller = getCallingPackage();
         final Context context = getContext();
+        final long epoch = ChatQueue.epoch();
         final long token = Binder.clearCallingIdentity();
         try {
             if (context == null || !BridgeTrust.authorized(context, caller, uid)) {
                 throw new SecurityException("RavenBridge client not authorized");
             }
-            // Versions 1–4 retain their meaning; replay/composer handoff is separately negotiated in v5.
+            // v6 receipts are caller-scoped, process-local and never assert a native outcome.
+            boolean tracked = BridgeProtocol.receiptVersion(arg);
+            if (tracked && BridgeProtocol.receiptOperation(method)) {
+                Bundle result = new Bundle();
+                result.putInt("protocol_min", 1); result.putInt("protocol_max", BridgeProtocol.MAX_VERSION);
+                result.putString("status", "INVALID_REQUEST");
+                if (Build.VERSION.SDK_INT < 34) { result.putString("status", "UNAVAILABLE"); return result; }
+                try {
+                    if (extras == null || extras.size() != 1 || !extras.containsKey("request_id")) return result;
+                    String handle = extras.getString("request_id");
+                    if (!ChatQueue.validHandle(handle)) return result;
+                    String state = "request_status".equals(method) ? ChatQueue.status(handle, uid, epoch)
+                            : "cancel_request".equals(method) ? ChatQueue.cancel(handle, uid, epoch)
+                            : ChatQueue.acknowledge(handle, uid, epoch);
+                    result.putString("status", state);
+                } catch (RuntimeException e) { /* malformed payload */ }
+                return result;
+            }
+            // Versions 1–5 retain their request semantics and response roster.
             boolean mediaRequest = BridgeProtocol.mediaVersion(arg) && BridgeProtocol.MEDIA_HANDOFF.equals(method);
             boolean messageRequest = BridgeProtocol.messageVersion(arg) && "request_message".equals(method);
             boolean replayRequest = BridgeProtocol.handoffVersion(arg) && BridgeProtocol.REPLAY_HANDOFF.equals(method);
@@ -49,7 +68,9 @@ public final class BridgeProvider extends ContentProvider {
                             : messageRequest ? ChatRequest.createMessage(account, thread, extras.getString("message_id"), now)
                             : ChatRequest.create(account, thread, now);
                     if (request == null) return result;
-                    result.putString("status", ChatQueue.offer(request, uid) ? "QUEUED_FOR_REVIEW" : "BUSY");
+                    ChatQueue.Pending queued = ChatQueue.offer(request, uid, tracked, epoch);
+                    result.putString("status", queued != null ? "QUEUED_FOR_REVIEW" : "BUSY");
+                    if (tracked && queued != null) result.putString("request_id", queued.handle());
                 } catch (RuntimeException e) { /* malformed payload */ }
                 return result;
             }
@@ -71,6 +92,11 @@ public final class BridgeProvider extends ContentProvider {
                 // Transport support is not proof of a native viewer, access or successful navigation.
                 response.putBoolean("direct_media_view_available", false);
                 response.putBoolean("module_activation_verified", false);
+                if (tracked) {
+                    response.putBoolean("request_receipt_supported", Build.VERSION.SDK_INT >= 34);
+                    response.putBoolean("native_outcome_verified", false);
+                    response.putBoolean("automatic_return_available", false);
+                }
             }
             return response;
         } finally { Binder.restoreCallingIdentity(token); }

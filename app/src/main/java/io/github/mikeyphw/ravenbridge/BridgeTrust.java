@@ -91,6 +91,7 @@ final class BridgeTrust {
     static boolean approve(Context context, Identity reviewed) {
         synchronized (LOCK) {
             if (reviewed == null || !reviewed.same(installed(context))) return false;
+            ChatQueue.clear();
             try {
                 boolean saved = prefs(context).edit().putStringSet(KEY, reviewed.pins).commit();
                 storageFailed = !saved;
@@ -101,6 +102,7 @@ final class BridgeTrust {
 
     static boolean revoke(Context context) {
         synchronized (LOCK) {
+            ChatQueue.clear();
             try {
                 boolean saved = prefs(context).edit().remove(KEY).commit();
                 storageFailed = !saved;
