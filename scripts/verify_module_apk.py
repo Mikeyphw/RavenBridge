@@ -45,7 +45,10 @@ def main():
         for name in verify_metadata(apk):
             path = Path(work) / name
             path.write_bytes(apk.read(name))
-            output = subprocess.check_output([str(args.dexdump), '-f', str(path)], text=True)
+            output = subprocess.check_output(
+                [str(args.dexdump), '-f', str(path)],
+                text=True, encoding='utf-8', errors='surrogateescape',
+            )
             declarations = re.findall(r"^\s*Class descriptor\s*:\s*'([^']+)'", output, re.MULTILINE)
             if not declarations:
                 raise ValueError('DEX declaration output absent')
